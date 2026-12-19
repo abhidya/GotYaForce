@@ -36,7 +36,7 @@ Rebuild the unit from its committed source with its exact recorded flags and
 
 For damage-core the recipe is `research/decomp/poc/wasm-port-poc/build.sh`:
 
-```
+```text
 emcc unit_poc.c -O1 -fno-strict-aliasing --no-entry \
   -Wno-implicit-function-declaration -Wno-int-conversion \
   -sERROR_ON_UNDEFINED_SYMBOLS=0 \
@@ -52,7 +52,7 @@ Result 2026-08-26: byte-identical
 
 Same command, same source, ADD exactly:
 
-```
+```text
 -sSHARED_MEMORY=1 -sIMPORTED_MEMORY=1
 ```
 
@@ -72,7 +72,7 @@ Run the unit's FULL corpus through the standard harness entry; `loadUnit`
 auto-detects `env.memory`, reads the declared limits out of the binary import
 section, and constructs the shared memory host-side:
 
-```
+```text
 # same-checkout baseline (fresh replay of the verified module)
 ORACLE_RESULTS_DIR=<scratch-a> node run-unit.mjs --unit <unit>
 # threads candidate

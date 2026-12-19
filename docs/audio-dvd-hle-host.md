@@ -353,7 +353,7 @@ model.
 
 ## 5. What was built
 
-```
+```text
 packages/rom-runtime/src/dvd/
   inventory.generated.ts  the measurement, as data the runtime imports
   disc.ts                 GameCube FST parse + serialize; SyntheticDisc; ImageDisc
@@ -543,26 +543,26 @@ in the host's runtime diagnostic, and it is remainder item 1.
 
 What leg B proves:
 
-5. **Real ROM code drives the DAC.** A DSP-ADPCM block is decoded to PCM by the TypeScript
-   decoder, interleaved into big-endian stereo (right channel inverted, so a host that
-   mixed the channels up fails instead of passing by symmetry) and written into the arena.
-   Then `AIInitDMA(0x80600000, 0x280)` and `AIStartDMA()` — the ROM's own bodies — run. The
-   host asserts that:
-   * `AIInitDMA` alone starts **nothing** (it does not set the enable bit),
-   * `AIStartDMA` starts **exactly one** transfer,
-   * the address the ROM's own masking encoded into two half-registers **decodes back to
-     `0x80600000`**,
-   * the length decodes back to `0x280` = 160 stereo frames at 32 kHz,
-   * the first, last and inverted-channel samples are the decoder's samples,
-   * a WebAudio `AudioBuffer` with two channels and 160 frames was handed to the device,
-     and its normalized samples match,
-   * the DAC's sample counter advanced by 160 and one AI DMA interrupt is owed to the ROM.
-6. **Real ROM code drives the disc.** `FUN_802756fc` (`gcCiGetFileSize`) strcpy's the base
-   directory the page planted at `0x8040C178`, appends the filename with the ROM's own
-   `strcat`, normalizes backslashes, calls `DVDOpen`, reads the length word out of the
-   `DVDFileInfo` the adapter filled in, calls `DVDClose`, and **returns the file's real
-   length**. No path went missing and no unimplemented entry point was hit.
-7. **The ADPCM port matches the Python reference** on all four cross-check cases (§5.3).
+* **5. Real ROM code drives the DAC.** A DSP-ADPCM block is decoded to PCM by the TypeScript
+  decoder, interleaved into big-endian stereo (right channel inverted, so a host that
+  mixed the channels up fails instead of passing by symmetry) and written into the arena.
+  Then `AIInitDMA(0x80600000, 0x280)` and `AIStartDMA()` — the ROM's own bodies — run. The
+  host asserts that:
+  * `AIInitDMA` alone starts **nothing** (it does not set the enable bit),
+  * `AIStartDMA` starts **exactly one** transfer,
+  * the address the ROM's own masking encoded into two half-registers **decodes back to
+    `0x80600000`**,
+  * the length decodes back to `0x280` = 160 stereo frames at 32 kHz,
+  * the first, last and inverted-channel samples are the decoder's samples,
+  * a WebAudio `AudioBuffer` with two channels and 160 frames was handed to the device,
+    and its normalized samples match,
+  * the DAC's sample counter advanced by 160 and one AI DMA interrupt is owed to the ROM.
+* **6. Real ROM code drives the disc.** `FUN_802756fc` (`gcCiGetFileSize`) strcpy's the base
+  directory the page planted at `0x8040C178`, appends the filename with the ROM's own
+  `strcat`, normalizes backslashes, calls `DVDOpen`, reads the length word out of the
+  `DVDFileInfo` the adapter filled in, calls `DVDClose`, and **returns the file's real
+  length**. No path went missing and no unimplemented entry point was hit.
+* **7. The ADPCM port matches the Python reference** on all four cross-check cases (§5.3).
 
 ### 6.3 What the proof does not show
 

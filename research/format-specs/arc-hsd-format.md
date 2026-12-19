@@ -4,6 +4,7 @@
 > **This is the breakthrough on the project's critical-path blocker (the 3D model format).**
 
 ## Source of evidence
+
 Extracted from the user's GG4E disc → `afs_data.afs` → 1369 `.arc` files in `user-data/GG4E/afs_data/root/`. All facts below are computed from those real bytes; reproduction scripts in `/tmp/hsd_check.py`, `/tmp/pl_probe.py`, `/tmp/hsd_roots.py` (re-runnable).
 
 ## Two populations of `.arc`
@@ -49,9 +50,11 @@ Detection rule: `u32@0 == 0x100 && u32@0x100 == filesize-0x100` → wrapped; els
 `scene_data` root → sysdolphin scene struct → model set(s) → **JOBJ** (joint tree / skeleton) → **DOBJ** (display objects / meshes) → **POBJ** (polygon objects: GX display lists, vertex attribute descriptors) → **TOBJ/IMG** (textures, likely referencing the sibling `.tpl` files or embedded). This is the standard Melee/HSD model graph. GF may use game-specific fields inside `scene_data`, but the container + node typing is HSD.
 
 ## Why this matters
+
 The project's dominant cost (research Phases 5–6, ~14–26 person-weeks "from scratch") is potentially collapsible: the **mature Melee modding toolchain (HSDRaw, HSDLib) already parses this container and exports JOBJ models to glTF/OBJ.** If GF's `scene_data` graph is HSD-standard, model recovery becomes "adapt an existing parser," not "RE from zero."
 
 ## Confidence
+
 - Container = HSD DAT: **Confirmed** (5-field header match + symbol-table root-name read succeeds on 182+ files; wrapper decoded).
 - Internal JOBJ/DOBJ/POBJ graph = Melee-compatible: **Likely**, pending an actual HSDRaw/HSDLib parse + visual export.
 - Note: this *supports* the "ARC = HSD Files" wiki label. It does NOT resurrect the separately-refuted claim "HSD statically linked into boot.dol" — file-format lineage and static-linkage are different claims.
@@ -65,6 +68,7 @@ Cloned `Ploaj/HSDLib`, built `HSDRaw` (netstandard2.0) with the only installed S
 - Vertex attributes are standard GX (`GX_INDEX8/INDEX16/DIRECT`), decoded cleanly.
 
 Node-count probe:
+
 | File | Models(JOBJDesc) | Bones(JOBJ) | Meshes(DOBJ) | POBJ | Materials | DL bytes | Anims |
 |---|---|---|---|---|---|---|---|
 | deck00_mdl.arc | 175 | 210 | 256 | 256 | 49 | 47,136 | 100 mat |
@@ -73,13 +77,16 @@ Node-count probe:
 | pl0f06k_mdl.arc (borg) | 2 | 3 | 2 | 2 | 0 | 1,536 | — |
 
 **OBJ export proof** (triangulated per GX primitive group, JOBJ world transforms applied; no skinning yet) → `user-data/GG4E/hsd-test-csharp/`:
+
 - `box00.obj` 4379 v / 3389 t · `arrow.obj` 84 v / 72 t · **`pl0000_borg.obj` 9141 v / 8227 t** (bbox X[-260,88] Y[-36,222] Z[-119,65], Y-up, character-shaped).
 - One POBJ in pl0000 threw "out of struct range" (1 of 48) — minor GF/decoder edge case to investigate.
 
-### Confidence: container HSD = **Confirmed**; scene graph standard sysdolphin = **Confirmed** (HSDRaw parses natively); geometry decode = **Confirmed** (real OBJ exported).
+### Confidence: container HSD = **Confirmed**; scene graph standard sysdolphin = **Confirmed** (HSDRaw parses natively); geometry decode = **Confirmed** (real OBJ exported)
 
 ## Revised strategy (model pipeline)
+
 The dominant project cost (research Phases 5–6) collapses. Recommended pipeline:
+
 1. **Offline batch-convert** all 1369 `.arc` → glTF/GLB using HSDRaw (either get .NET 6 to reuse HSDRawViewer's existing glTF/Collada exporter, or extend our netstandard2.0 exporter to emit glTF with skinning + materials + animations).
 2. **Browser loads glTF** via three.js `GLTFLoader` (already confirmed). No need to port the HSD parser to TS for the model path.
 3. Remaining model work: skinning weights (envelope/PNMTXIDX → joint indices+weights), materials (MOBJ), textures (TOBJ → resolve to sibling `.tpl` / embedded → PNG/KTX2), animations (HSD anim tracks → glTF channels). HSDRawViewer already does most of this for Melee — adapt it.
@@ -88,6 +95,7 @@ The dominant project cost (research Phases 5–6) collapses. Recommended pipelin
 ## Independent cross-validation (hand-written Python parser, 2026-06-30)
 
 A second, from-scratch Python parser (`research/prototypes/hsd_walker.py`, no .NET) was written blind and **agrees with HSDRaw at the geometry level**, which is strong corroboration:
+
 - Container/header/reloc/roots: **Confirmed** by both (layout_ok on all test files).
 - `arrow_mdl.arc`: **byte-identical** result in both parsers — 84 verts / 72 tris.
 - `deck00_mdl.arc`: both find 256 POBJ. POBJ counts match across files.
@@ -96,6 +104,7 @@ A second, from-scratch Python parser (`research/prototypes/hsd_walker.py`, no .N
 - **Critical TS-port caveat (Confirmed):** offset 0x0 is a *valid* pointer target (arrow's POS array sits at data-block-rel 0x0). Decide pointer-ness from the **reloc table**, never by `value==0`.
 
 ### One unresolved discrepancy — the JOBJ/skeleton layer
+
 - **HSDRaw (C#)**: typed `scene_data` as `HSD_SOBJ`, followed `JOBJDescs → RootJoint → JOBJ tree`, found sane bone counts (e.g. 35 for pl0000), applied JOBJ world transforms, exported character-shaped meshes. Implies **GF JOBJ layout = standard sysdolphin**.
 - **Python (hand-written)**: did *not* reproduce the `SOBJ→JOBJDesc→RootJoint` indirection; tried to interpret nodes directly, found floats/child-next didn't match Melee's JOBJ(0x40) offsets, concluded the JOBJ/wrapper layer "diverges" and **bypassed it**, detecting POBJ directly via the reloc graph.
 - **Assessment:** the divergence claim is **most likely a Python-side decode miss** (it didn't walk the SOBJ indirection HSDRaw uses), not a real format difference — HSDRaw is the mature, widely-validated tool and its typed parse succeeded cleanly. **To verify:** confirm HSDRaw's JOBJ transforms assemble multi-part borgs correctly (vs in-game screenshot). Both parsers **agree** that **skinning (PNMTXIDX→matrix / envelope deформation) and the assembled skeleton pose are the real remaining model work.** Trust HSDRaw's JOBJ path; keep the Python VtxDescList/POBJ offsets for the TS port.
@@ -111,4 +120,5 @@ Exported from real disc (`box00`, `pl0f06k`, `pl0000`): rigged + skinned + textu
 **Still TODO on models:** animations (`*mot.bin` / HSD joint+material anim tracks → DAE/anim export — HSDRawViewer has animation export too, not yet wired); batch-convert all 1369 `.arc`; the 1 POBJ "out of struct range" edge case.
 
 ## `pl****` wrapper note
+
 The 0x100 header is stripped before HSDRaw load (`bytes[0x100:]`). Detection rule (u32@0==0x100 && u32@0x100==size-0x100) holds.

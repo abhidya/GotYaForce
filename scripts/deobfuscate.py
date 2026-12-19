@@ -3,7 +3,7 @@
 
 Usage:
     python deobfuscate.py <input.c> [output.c]
-    python deobfuscate.py --batch <glob>
+    uv run --project scripts/swarm scripts/deobfuscate.py --batch '<glob>'
 
 The script sends the decompiled C to the local LLM and streams back a cleaner
 version with better variable names, types, and comments.
@@ -18,8 +18,8 @@ import os
 import re
 import sys
 import time
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 try:
     import requests
@@ -62,6 +62,7 @@ Input code:
 # Core
 # ---------------------------------------------------------------------------
 
+
 def _api_chat(messages: list[dict[str, str]], stream: bool = True) -> str:
     url = atmospheric_url()
     headers = {
@@ -78,18 +79,26 @@ def _api_chat(messages: list[dict[str, str]], stream: bool = True) -> str:
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            resp = requests.post(url, headers=headers, json=payload, stream=stream, timeout=TIMEOUT)
+            resp = requests.post(
+                url, headers=headers, json=payload, stream=stream, timeout=TIMEOUT
+            )
             resp.raise_for_status()
             if stream:
                 return _read_stream(resp)
             data = resp.json()
             return data["choices"][0]["message"]["content"]
         except requests.exceptions.ConnectionError as exc:
-            print(f"[warn] connection error (attempt {attempt}/{MAX_RETRIES}): {exc}", file=sys.stderr)
+            print(
+                f"[warn] connection error (attempt {attempt}/{MAX_RETRIES}): {exc}",
+                file=sys.stderr,
+            )
         except requests.exceptions.HTTPError as exc:
-            print(f"[warn] HTTP error (attempt {attempt}/{MAX_RETRIES}): {exc}", file=sys.stderr)
+            print(
+                f"[warn] HTTP error (attempt {attempt}/{MAX_RETRIES}): {exc}",
+                file=sys.stderr,
+            )
         if attempt < MAX_RETRIES:
-            time.sleep(2 ** attempt)
+            time.sleep(2**attempt)
         else:
             raise RuntimeError("LLM API unreachable after retries")
     return ""  # unreachable
@@ -114,7 +123,9 @@ def _read_stream(resp) -> str:
                 break
             try:
                 payload = json.loads(data)
-                delta = payload.get("choices", [{}])[0].get("delta", {}).get("content", "")
+                delta = (
+                    payload.get("choices", [{}])[0].get("delta", {}).get("content", "")
+                )
                 if delta:
                     sys.stdout.write(delta)
                     sys.stdout.flush()
@@ -129,7 +140,10 @@ def _read_stream(resp) -> str:
 def deobfuscate(code: str, *, stream: bool = True) -> str:
     prompt = PROMPT_TEMPLATE.format(code=code)
     messages = [
-        {"role": "system", "content": "You are a helpful reverse engineering assistant."},
+        {
+            "role": "system",
+            "content": "You are a helpful reverse engineering assistant.",
+        },
         {"role": "user", "content": prompt},
     ]
     return _api_chat(messages, stream=stream)
@@ -145,7 +159,9 @@ def clean_markdown_fence(text: str) -> str:
 # Batch / CLI
 # ---------------------------------------------------------------------------
 
-def glob_files(pattern: str, root: Path = Path.cwd()) -> Iterable[Path]:
+
+def glob_files(pattern: str, root: Path | None = None) -> Iterable[Path]:
+    root = root or Path.cwd()
     if "*" in pattern or "?" in pattern:
         for path in root.rglob("*"):
             if path.is_file() and fnmatch.fnmatch(str(path.relative_to(root)), pattern):
@@ -156,7 +172,9 @@ def glob_files(pattern: str, root: Path = Path.cwd()) -> Iterable[Path]:
             yield p
 
 
-def process_file(input_path: Path, output_path: Path | None, *, stream: bool = True) -> str:
+def process_file(
+    input_path: Path, output_path: Path | None, *, stream: bool = True
+) -> str:
     print(f"[{input_path}] -> reading …", file=sys.stderr)
     code = input_path.read_text(encoding="utf-8")
     result = deobfuscate(code, stream=stream)
@@ -168,25 +186,48 @@ def process_file(input_path: Path, output_path: Path | None, *, stream: bool = T
 
 
 def main() -> None:  # pragma: no cover
-    parser = argparse.ArgumentParser(description="Deobfuscate Ghidra C exports via local LLM")
+    parser = argparse.ArgumentParser(
+        description="Deobfuscate Ghidra C exports via local LLM"
+    )
     parser.add_argument("input", help="Input .c file or glob pattern (with --batch)")
     parser.add_argument("output", nargs="?", help="Optional output .c file")
-    parser.add_argument("--batch", action="store_true", help="Treat input as glob and process all matches")
-    parser.add_argument("--no-stream", action="store_true", help="Disable streaming (wait for full response)")
+    parser.add_argument(
+        "--batch",
+        action="store_true",
+        help="Treat input as glob and process all matches",
+    )
+    parser.add_argument(
+        "--no-stream",
+        action="store_true",
+        help="Disable streaming (wait for full response)",
+    )
     args = parser.parse_args()
 
     stream = not args.no_stream
 
     if args.batch:
-        matches = list(glob_files(args.input))
-        if not matches:
-            print(f"No files matched pattern: {args.input}", file=sys.stderr)
-            sys.exit(1)
-        for idx, path in enumerate(matches, 1):
-            out = path.with_suffix(".clean.c") if args.output is None else Path(args.output)
-            process_file(path, out, stream=stream)
+        if __package__:
+            from automation.graphs.batch import build_batch, plan_batch
+        else:
+            from swarm.batch import build_batch, plan_batch
+
+        matches = (p for p in glob_files(args.input) if not p.name.endswith(".clean.c"))
+        try:
+            jobs = plan_batch(matches, args.output)
+        except ValueError as error:
+            parser.error(str(error))
+        graph = build_batch(
+            lambda code: clean_markdown_fence(deobfuscate(code, stream=stream))
+        )
+        result = graph.invoke({"jobs": jobs}, {"max_concurrency": 1})
+        for target in result["completed"]:
+            print(f"Written {target}", file=sys.stderr)
+        if result["errors"]:
+            sys.exit("\n".join(result["errors"]))
     else:
-        process_file(Path(args.input), Path(args.output) if args.output else None, stream=stream)
+        process_file(
+            Path(args.input), Path(args.output) if args.output else None, stream=stream
+        )
 
 
 if __name__ == "__main__":

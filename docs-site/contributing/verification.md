@@ -38,13 +38,16 @@ pnpm smoke:rom-runtime                                          # @gf/rom-runtim
 ## Shared gate
 
 ```bash
+pnpm check
 pnpm verify:contributor
+python3 -m unittest discover -s research/tools/matching-decomp -p 'test_*.py'
 pnpm test:oracle
-pnpm verify:docs
+GF_ATLAS_SKIP_MODELS=1 pnpm verify:docs
+git diff --exit-code -- docs-site/public/chunks
 git status --short
 ```
 
-This is what CI runs. `verify:contributor` chains repo-policy tests, workspace typecheck, the
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) before running these CI checks. `verify:contributor` chains repo-policy tests, workspace typecheck, the
 browser POC gate, combat lifecycle tests, the importer test, and a production game build.
 `verify:docs` regenerates atlas data and lets VitePress reject broken internal links; CI then
 fails if the regenerated copies under `docs-site/public/chunks/` differ from what is
@@ -55,4 +58,4 @@ committed.
 Report the command, its exit status, and the relevant assertions. "Build succeeded" is not
 evidence that a route is playable or that recovered mechanics are exact — and for a wasm port
 unit, a green build is not evidence of anything at all beyond linkage. See
-[verified ports](./porting) for the tier vocabulary.
+[verified ports](./porting.md) for the tier vocabulary.

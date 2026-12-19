@@ -1,5 +1,10 @@
 # Hand-off prompt: continue decomp/deobfuscation — Intro + Challenge mode 1:1
 
+> [!WARNING]
+> **Historical session prompt.** Keep this record for context. Do not execute its
+> instructions as a new assignment. Start with the [agent guide](../../AGENTS.md)
+> and [current project priorities](../../docs/port-completion.md).
+
 Paste this whole thing as the opening message of a new session with file + shell access to this
 repo. **Part 1 (Priorities 1-5) is a static corpus dig** — grep the existing decompile, read raw
 ROM bytes, cross-reference against the port, no Dolphin needed. **Part 2 (Priorities 6-8) is

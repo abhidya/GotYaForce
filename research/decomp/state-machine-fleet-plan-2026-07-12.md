@@ -1,5 +1,13 @@
 # State-machine fleet 1:1 rewrite plan
 
+## Historical handoff
+
+The review record at `dc9ba238:.superpowers/sdd/fleet-progress.md` marked tasks
+1–3 and subtasks 4A–4C reviewed. Task 4 still had renderer, model-anchor and
+hardpoint dependencies. Tasks 5–7 were pending. A reviewed subtask did not
+establish parity for the whole action. Use the [current coverage audit](family-state-machine-coverage.md)
+and [completion checklist](../../docs/port-completion.md) to choose new work.
+
 ## Objective
 
 Replace generic or incomplete combat fallbacks with evidence-backed GG4E state machines for every borg family, while distinguishing live action slots from command-disabled or dead ROM data.

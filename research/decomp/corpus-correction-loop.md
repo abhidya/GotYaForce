@@ -1,8 +1,9 @@
 # Corpus-correction loop — divergence to re-verified rebuild
 
 First executed 2026-08-26 on `auto-c0001-005` / `FUN_8000fc2c` (camera-distance solver).
-This is the sanctioned, repeatable path for every future case where a staged unit is
-proven behaviorally wrong against the console because Ghidra mis-lifted the ROM.
+This historical procedure applied when a Ghidra mis-lift caused a staged unit to
+diverge from the console. The Windows driver is retired. Do not restart it.
+See the [completion checklist](../../docs/port-completion.md) for current work.
 
 The invariant that makes this loop work: **unit.c is regenerated output, the chunk is the
 source of truth.** `materialize_unit_c` (OGhidra `src/port_wasm_units.py`) re-extracts the
@@ -41,7 +42,7 @@ Verify before touching live state:
   (`emcc_build_unit` in `src/port_wasm_units.py` — copy the staged `gnt4_shim.h`, same flags,
   same export list) and replay the committed corpus:
 
-  ```
+  ```text
   ORACLE_WASM=<preflight unit.wasm> ORACLE_RESULTS_DIR=<scratch> \
     node research/decomp/oracle-harness/run-unit.mjs --unit <unit>
   ```
@@ -56,7 +57,7 @@ Commit the chunk fix (plus docs) as a plain commit — no attribution trailers.
 The unit's green is a settled verdict; hand-editing `wasm-units-state.json` is forbidden
 (settle-through-journal rule, design §2.9 [V4-9]). The sanctioned mechanism:
 
-```
+```text
 cd research/tools/OGhidra
 .venv\Scripts\python.exe -m src.port_wasm_units revoke-unit \
   --unit <unit> \
@@ -74,9 +75,11 @@ Operational discipline (same as the orphan repair):
   `wasm_unit_started`. The command takes the driver lock and refuses while a driver is alive.
   Measured 2026-08-26: the driver holds `wasm-units.lock` for its ENTIRE multi-unit run
   (`run()` acquires once, releases at exit; one run had held it 8+ hours), so in practice the
-  boundary is created with the AGENTS.md manual-gate pause — pause, wait for
-  `supervisor-state.json` `driver_pid: null`, land the fix + revoke, unpause. Do not fight
-  the lock and do not add `--wait` loops around it.
+  boundary required the manual-gate pause in the
+  [retired rig runbook](../../docs/ops/retired-windows-rig.md). Operators waited for
+  `supervisor-state.json` to show `driver_pid: null` before landing the fix and revocation.
+  They then released the pause. The procedure prohibited bypassing the lock or adding
+  `--wait` loops around it.
 - it computes every required binding itself (deterministic `transition_id`,
   `previous_record_sha256`, `previous_commit`), backs up the state file, emits the journal
   checkpoint + `verdict_revoked` event, pushes only the `port-progress` journal, and requeues
@@ -107,7 +110,7 @@ If the owner wants the corrected artifact sooner, that is a product-priority dec
 When the unit re-lands (watch `events.jsonl` for its terminal event), replay the same
 committed corpus against the rebuilt staged wasm:
 
-```
+```text
 node research/decomp/oracle-harness/run-unit.mjs --unit <unit>
 ```
 

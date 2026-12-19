@@ -74,7 +74,7 @@ is visible, not buried.
 because between them they exercise every edge in one frame, plus one deliberate
 miss:
 
-```
+```text
 zz_01b9b1c_ @ 0x801b9b1c        (unit auto-c0053-013, table entry)
     zz_0085e00_(p, p+0x20, 0);  -> DIRECT out-of-window call  (bridged)
     *(u8*)(p+0x18) = 2;         -> the module's own write into the arena
@@ -181,7 +181,7 @@ module hashes, memory model).
 How it was produced — reproducible, entirely in scratch, never touching live
 pipeline state and never taking the driver lock:
 
-```
+```text
 # 1. snapshot the live artifacts + canonical state into scratch
 python scripts/composition_ladder.py init --scratch <dir>
 

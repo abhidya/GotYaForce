@@ -9,6 +9,19 @@
     "node": ">=20"
   },
   "scripts": {
+    "lint": "node automation/quality/biome.mjs && uv run --locked --group quality python -m automation.quality.lint && pnpm lint:policy",
+    "lint:policy": "uv run --locked --group quality python -m automation.quality.policy",
+    "lint:fix": "node automation/quality/biome.mjs --fix && uv run --locked --group quality python -m automation.quality.lint --fix",
+    "format": "node automation/quality/biome.mjs --format && uv run --locked --group quality python -m automation.quality.lint --format",
+    "lint:staged": "node automation/quality/biome.mjs --staged && uv run --locked --group quality python -m automation.quality.lint --staged && pnpm lint:policy --staged",
+    "docs:generate": "node automation/quality/docs.mjs --write",
+    "docs:check": "node automation/quality/docs.mjs --check && pnpm swarm links",
+    "typecheck:swarm": "uv run --locked pyright --project pyproject.toml",
+    "test:quality": "node --test automation/quality/biome.test.mjs automation/quality/docs.test.mjs && uv run --locked python -m unittest discover -s automation/quality",
+    "check": "pnpm lint && pnpm typecheck && pnpm typecheck:swarm && pnpm docs:check && pnpm test:quality && pnpm test:swarm",
+    "swarm": "uv run --locked python -m automation",
+    "studio": "uv run --locked --group studio --env-file automation/studio.env langgraph dev --host 127.0.0.1 --no-reload",
+    "test:swarm": "uv run --locked python -m unittest discover -s automation/tests -v",
     "build": "pnpm -r run build",
     "dev": "pnpm --filter game dev",
     "typecheck": "tsc -b tsconfig.json apps/game/tsconfig.json",
@@ -91,9 +104,12 @@
     "selfcheck:source-terrain-grid": "node scripts/run-source-terrain-grid-tests.mjs"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@napi-rs/canvas": "^1.0.2",
     "@xmldom/xmldom": "^0.9.10",
     "gltf-validator": "2.0.0-dev.3.10",
+    "markdownlint-cli": "0.45.0",
+    "pyright": "1.1.414",
     "three": "^0.169.0",
     "typescript": "^5.6.0"
   }

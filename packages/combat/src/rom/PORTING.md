@@ -16,7 +16,7 @@ port requires the actual handler code, transcribed per family.
 
 ## Architecture (the layers, ported bottom-up)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ PER-FAMILY LAYER (ports incrementally)                                 │
 │   rootAction dispatcher (actionIndex → handler)                        │
@@ -79,6 +79,7 @@ self-check pass with focused assertions for every newly routed family.
 ## What works RIGHT NOW
 
 Pressing X on G RED (pl0615) in-game:
+
 1. **Launches G Red upward** at Y=+4.0 (FLOAT_8043b158) — the "fly up"
 2. **Repositions** 5% from lock target (FLOAT_8043b124 = 0.95)
 3. **Plays g04_s00** (the 81-frame fist-chambered pose) via `meleeAnimStream`
@@ -106,6 +107,7 @@ For each family module (e.g. `families/gred.ts`):
 
 3. **Port each action handler's phase functions.** Shape is uniform (proven across G RED,
    Star Hero, Sword Knight — see cue-script-stream-decode §3):
+
    ```ts
    function gredXPhase0(actor: RomActor): void {
      actor.fbPhaseSlots[0]++;               // enter phase
@@ -135,6 +137,7 @@ For each family module (e.g. `families/gred.ts`):
 
 G RED family `FUN_8018e888` chain — full table in
 `research/decomp/action-vm-and-gcrash-decode-2026-07-05.md`. Sample:
+
 - launch Y impulse = 4.0 (FLOAT_8043b158)
 - relpos scale = 0.95 (FLOAT_8043b124)
 - gravity during move = 1.0 (FLOAT_8043b130)
@@ -151,6 +154,7 @@ telemetry) stays. The ROM runtime replaces only the **movement integration** (mo
 and the **attack-action driving** (combat.ts's stepAttacks/stepMovement) for borgs whose
 family has been ported. The bridge adapter (TODO file `bridge.ts`) copies fields between
 `BorgRuntime` and `RomActor` each frame:
+
 - BorgRuntime.pos/vel/rotY ↔ RomActor.pos/hSpeed+yVel/heading
 - BorgRuntime.cooldowns["xSpecialPhase"] ↔ RomActor.fbPhaseSlots
 - BorgRuntime.alive/hp/state ↔ (owned by existing layer; ROM runtime reads only)

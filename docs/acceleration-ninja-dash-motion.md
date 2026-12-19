@@ -37,6 +37,7 @@ promote family audit classifications.
 Run `node scripts/run-rom-tests.mjs` and `pnpm exec tsc -b packages/combat`.
 
 The focused regressions cover:
+
 - exactly one entry, ongoing, and recovery displacement at yaw 0 and quarter-turn;
 - stream speed reset before recovery displacement;
 - ground callback timing before decay/gravity;

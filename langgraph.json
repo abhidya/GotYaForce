@@ -1,0 +1,12 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "contribution": "./automation/graphs/contribution.py:graph"
+  },
+  "http": {
+    "cors": {
+      "allow_origins": ["https://smith.langchain.com", "https://eu.smith.langchain.com"]
+    }
+  },
+  "env": "automation/studio.env"
+}

@@ -129,15 +129,18 @@ is not, however many functions it touches.
 | expected a general-register leaf | frontend | 8 | 0.07% | 499 | 0.07% | `zz_000314c_ @ 0x8000314c` |
 | a run of stores that mwcc latency-schedules needs the scheduler (roadmap) | codegen | 14 | 0.12% | 483 | 0.07% | `zz_0018270_ @ 0x80018270` |
 
-*(58 further constructs, each below the fortieth; the full list is in the JSON.)*
+(58 further constructs, each below the fortieth; the full list is in the JSON.)
 
 Where the diagnostic points at a line, the line it points at:
 
 - **expected an expression, found ParenClose at token N (line N, column N)** (2,535 functions) --
+
   ```c
   (**(code **)(*piVar2 + 0x30))(piVar2);
   ```
+
 - **expected Semicolon, found Comma at token N (line N, column N)** (82 functions) --
+
   ```c
   for (ppuVar1 = &PTR___check_pad3_80005544; __n = ppuVar1[2], __n != (undefined *)0x0;
   ```

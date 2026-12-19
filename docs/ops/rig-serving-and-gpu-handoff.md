@@ -19,7 +19,7 @@ dated evidence. Commit SHAs are labelled with their repository.
 
 ## 1. The serving topology, stated once
 
-```
+```text
 scheduled task "rig supervisor"  (D:\rig\supervisor\)
   owns the machine: starts/stops the driver, loads/unloads the model,
   enforces the manual gate, reaps zombie generations
@@ -55,7 +55,7 @@ The LM Studio embeddings integration was **not used by the port workflow**, and 
 120-second subprocess timeouts starting an unrelated embeddings server *before* it started
 the Unsloth slot.
 
-```
+```text
 enable_heavy_work() -> work exists and launch not throttled
   -> embeddings_sync()
      -> GET http://127.0.0.1:1234/v1/models

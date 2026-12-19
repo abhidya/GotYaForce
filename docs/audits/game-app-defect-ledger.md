@@ -138,6 +138,7 @@ families, so their ported phase machines could never be entered.
   stage is already gone.
 
 **Fix (2026-10-16):**
+
 - `sceneModel.ts`: added `renderer.forceContextLoss()` after `renderer.dispose()` in the
   cleanup function — the WebGL context is now actually released instead of leaking until GC.
 - `main.ts` `loadStage`: fetch-then-swap — new stage assets load before the old stage is

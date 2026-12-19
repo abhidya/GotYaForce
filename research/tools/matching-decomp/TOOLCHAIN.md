@@ -56,7 +56,7 @@ python research\tools\matching-decomp\mwcc_fork.py --check   # verify, writes no
 
 ### Install health
 
-```
+```text
 cargo test --release --workspace --exclude mwcc-oracle --no-fail-fast
     2,510 passed, 3 failed        # pinned commit, before this project's fork
     2,514 passed, 3 failed        # with the fork (4 new tests, same 3 failures)
@@ -109,7 +109,7 @@ reading the source at the pinned commit.
 
 ### 2.1 83 % of the code generator is per-function memorisation
 
-```
+```text
 crates/pipeline/mwcc-syntax-trees-to-machine-code/src/captures/   143,268 lines
 crates/pipeline/mwcc-syntax-trees-to-machine-code/src/ (rest)      28,345 lines
 ```
@@ -405,7 +405,7 @@ was silently never registered. `token_starts_type` then said `code` is not a
 type, `(code **)` was not recognized as a cast, and the call failed to parse at
 its closing paren:
 
-```
+```text
 mwcc: expected an expression, found ParenClose at token 23 (line 5, column 16)
       (**(code **)(*p + 0x30))(p);
                  ^
@@ -449,7 +449,7 @@ bctrl` sequence, and a `CallThrough` whose target is a pointer variable
 `zz_0298b20_` @ `0x80298b20` compiles; the register allocator diverges on the
 first instruction and only there:
 
-```
+```text
 retail    mulli r0, r4, 0x74      add r3,r3,r0   lwz r3,0x114c(r3)   blr
 mwcc-rs   mulli r4, r4, 0x74      add r3,r3,r4   lwz r3,0x114c(r3)   blr
 ```

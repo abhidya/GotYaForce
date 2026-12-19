@@ -1,5 +1,10 @@
 # Hand-off prompt: 1:1 Challenge-mode slice — engine, physics, assets, animations
 
+> [!WARNING]
+> **Historical session prompt.** Keep this record for context. Do not execute its
+> instructions as a new assignment. Start with the [agent guide](../../AGENTS.md)
+> and [current project priorities](../../docs/port-completion.md).
+
 Paste this whole thing as the opening message of a new session (Claude Code / any agent with
 file + shell access to this repo). It supersedes nothing — read `research/decomp/HANDOFF-PROMPT.md`
 for combat-formula specifics; this prompt is the umbrella plan for making the Challenge slice

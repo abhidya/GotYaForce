@@ -1,5 +1,10 @@
 # Next-session prompt — port driver Phase 0/1 + OMR pre-run fixes
 
+> [!WARNING]
+> **Historical session prompt.** Keep this record for context. Do not execute its
+> instructions as a new assignment. Start with the [agent guide](../../AGENTS.md)
+> and [current project priorities](../../docs/port-completion.md).
+
 > **STATUS 2026-08-06 evening: Tasks 1–4 DONE** (Phases 0–2 + monitor backoff
 > shipped and live; see `port-driver-implementation-2026-08-06.md`). The OMR
 > owner track below remains untouched and is still the owner's to do.

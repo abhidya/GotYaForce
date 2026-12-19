@@ -8,10 +8,10 @@ those findings existed nowhere else. The durable content was migrated here on
 2026-08-29, grouped by subject; the originals are not tracked and are not the
 authority for anything below.
 
-These documents are **findings**, not design. The governing design contract is
-[`docs/playable-port-design.md`](../playable-port-design.md); the operating runbook is
-[`AGENTS.md`](../../AGENTS.md). Where an audit conclusion has since been folded into
-either of those, the audit page says so and defers.
+These documents record findings against the [original design](../playable-port-design.md)
+and the [retired Windows rig runbook](../ops/retired-windows-rig.md). Where an audit
+conclusion was folded into either document, the audit page says so and defers.
+For current procedures and priorities, start with the [agent guide](../../AGENTS.md).
 
 For **current state** rather than dated findings — which verification standards exist, what
 each result is worth, and how much of the ROM can ever reach one — the page is

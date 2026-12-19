@@ -14,6 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      - name: Fetch comparison commit for incremental checks
+        env:
+          QUALITY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$QUALITY_BASE" =~ ^0+$ ]]; then
+            QUALITY_BASE="$(git rev-parse HEAD)"
+          fi
+          git cat-file -e "$QUALITY_BASE^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$QUALITY_BASE"
+          echo "QUALITY_BASE=$QUALITY_BASE" >> "$GITHUB_ENV"
+
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -27,6 +37,13 @@ jobs:
 
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Check lint, types, documentation and automation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/swarm-uv"
+          "$RUNNER_TEMP/swarm-uv/bin/pip" install uv==0.13.15
+          export PATH="$RUNNER_TEMP/swarm-uv/bin:$PATH"
+          pnpm check
 
       - name: Verify game and importer
         run: pnpm verify:contributor
