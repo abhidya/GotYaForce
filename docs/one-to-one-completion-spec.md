@@ -4,6 +4,8 @@
 not record. Nothing in it has been implemented and nothing in it is a claim about the port.
 
 > [!IMPORTANT]
+> Start with the [completion checklist](port-completion.md) for current priorities.
+>
 > **Superseded in part, 2026-09-04 — the owner chose matching decompilation as the port
 > route.** Read [`docs/static-recompilation-spike.md`](static-recompilation-spike.md) and
 > [`docs/matching-decompilation-spike.md`](matching-decompilation-spike.md) first; the
@@ -442,7 +444,7 @@ marked ∞ and they do not close; §8 is where they are converted into claim lan
 | --- | --- | --- | --- | --- |
 | **P1** | 1,133 units have never been attempted, and the driver is stopped with the GPU leased away. Last green 2026-08-26. | 1,133 untouched | driver `summary.json` (machine-local) | **Yes** |
 | **P2** | Compile throughput is 30 % of starts (138 green / 457 started) with a peak of 37/day. | measured over 17 days | `events.jsonl` (machine-local) | Rate, not blocker |
-| **P3** | Capture and compile contend for one GPU. Dolphin held D3D11 while the port ran; a paused supervisor actively unloads any model you load. | rig policy | [`playable-port-design.md:106-108`](playable-port-design.md); [`AGENTS.md`](../AGENTS.md) | **Yes** — scheduling constraint |
+| **P3** | Capture and compile contend for one GPU. Dolphin held D3D11 while the port ran; a paused supervisor actively unloads any model you load. | rig policy | [`playable-port-design.md:106-108`](playable-port-design.md); [the historical Windows rig runbook](ops/retired-windows-rig.md) | **Yes** — scheduling constraint |
 | **P4** | Dolphin stub sessions are short: reset after ~40 s or a few hundred breakpoint stops; the GDB stub refuses the hardware window (`m cc00201c,4` → `E00`); the video backend string must be exactly `Software Renderer` or both XFBs read back all zero. | measured | [`gx-hle-host.md:922-940`](gx-hle-host.md) | **Yes** — caps capture design |
 | **P5** | Known driver defects §7.1–7.10 of the integrity audit were recorded 2026-08-21…23 and **none was re-verified on 2026-08-29**. They include "'Verbatim / byte-faithful C' is false at both boundaries", a regex import scanner, and queue eligibility that ignores runtime-semantic dependencies. | 10 findings, unverified | [`audits/port-pipeline-integrity.md:452-456`](audits/port-pipeline-integrity.md) | Risk |
 | **P6** | Three capture-machinery defects that manufacture **false negatives**: `capture_oracle.py stop` does not reap orphan Dolphins, and "a run that overlapped them recorded several zero-case corpora that looked like 'the function never fired'"; a `verify-unit` with capture rewrites per-export fixtures **without re-merging**, so a spec can replay a stale corpus; and `--wasm-rel`/`--arena-rel` still default to the literal placeholder `UNIT`, so a corpus written without them dies at replay with ENOENT. | 3 defects, all open | `research/tools/dolphin-trace/README.md:619-627`, `:260-270`, `:575-579` | **Yes** — a false negative is worse than no result |
@@ -984,6 +986,7 @@ from this section.
 correction stalled (E7); three capture defects manufacturing false negatives (P6).
 
 **Work.**
+
 - **P0.1** Owner decision on GPU allocation (§9). Capture and compile are mutually
   exclusive on this rig.
 - **P0.2** Land the outstanding corpus corrections through the sanctioned loop
@@ -1008,6 +1011,7 @@ a scaling fix: at most ~10 unit conversions are reachable** (E3 — 10 of 103 st
 have every export capturable, and zero have every export firing).
 
 **Work.**
+
 - **P1.1** Add `transcript_green` and `boundary_green` to the driver state schema;
   generalise `HARNESS_ENTRY` (`src/port_trace_verify.py:73`) and the sidecar's
   `ORACLE TOTAL` pattern requirement (`src/port_wasm_units.py:1208`); add a unit rollup that
@@ -1027,6 +1031,7 @@ the structural comparison; (d) the class is documented in `docs/`.
 **Entry.** G0.
 
 **Work.**
+
 - **P2.1** Survey the Ghidra varargs-assert prefix class across all 1,514 affected registry
   functions; the blast radius inside staging is already measured at 48 functions in 23 of
   the 103 staged units.
@@ -1044,6 +1049,7 @@ signature; the re-extraction check is clean.
 **Entry.** G0, G2.
 
 **Work.**
+
 - **P3.1** Emit `spine-frontier.json`: the call graph rooted at `run_main_game_loop`
   (`0x800527d8`), ranked by frontier ring.
 - **P3.2** Re-point the ladder's selection rule and `unit-priority.json` at the frontier.
@@ -1063,6 +1069,7 @@ is recorded as the **baseline** for the S1 shrink metric.
 **Entry.** G3.
 
 **Work.**
+
 - **P4.1** Widen the GX runtime surface capture to at least three game states.
 - **P4.2** GX in measured runtime order: fog → EFB / `GXCopyTex` → post-transform texture
   matrices and normalized texgen → per-vertex position matrices (skinning).
@@ -1082,6 +1089,7 @@ its declared tolerance.
 **Entry.** G3, G4, and the cross-origin isolation gate (already landed).
 
 **Work.**
+
 - **P5.1** Trace-derived adapters for the demand set the bridged-call ledger names (I1).
 - **P5.2** Extend the proven worker-side reentrant dispatch loop to the frontier window's
   import set.
@@ -1089,6 +1097,7 @@ its declared tolerance.
 - **P5.4** Threads relink and re-verify for every unit in the window that has evidence.
 
 **Exit gate G5, two tiers, both reported.**
+
 - **(a) Liveness.** The composed module drives N ≥ 600 consecutive frames with the TS
   engine passive, every out-of-window call routed through the declared bridge, zero
   servicing errors, zero watchdog trips, per-frame bridged-call count reported.
@@ -1102,6 +1111,7 @@ A build that has passed only (a) may never be described as verified.
 **Entry.** G5(a).
 
 **Work.**
+
 - **P6.1** Thunk-level dispatch transcripts (§3.9 B) — the route to a claim for the 1,602.
 - **P6.2** Divergence bisection: first diverging frame → first diverging call → owning unit
   → the sanctioned corpus-correction loop.
@@ -1242,7 +1252,7 @@ correction is not what it looks like — see §6.
 P2 and P3.5 need the driver, which needs the GPU. P4.1, P4.3 and P6 need Dolphin. The
 design records that "Dolphin capture must never contend with the LLM"
 ([`playable-port-design.md:106-108`](playable-port-design.md)), and
-[`AGENTS.md`](../AGENTS.md) records that a paused supervisor *actively unloads any model you
+[the historical Windows rig runbook](ops/retired-windows-rig.md) records that a paused supervisor *actively unloads any model you
 load*. So the phases as ordered cannot run as written, and §4 never says so. A critical path
 that cannot be scheduled on the machine it runs on is not a critical path. Fatal.
 
@@ -1402,7 +1412,7 @@ alternate rather than run in parallel:
 | **Neither** | P0.3, P0.4, P1.1, P1.2, P3.1–P3.4, P4.2, P4.4, P4.5, P5, P7 |
 
 The third row is the majority of the work and can proceed regardless. The first two rows
-alternate on the manual gate, per [`AGENTS.md`](../AGENTS.md), and the alternation cadence
+alternate on the manual gate, per [the historical Windows rig runbook](ops/retired-windows-rig.md), and the alternation cadence
 is an **owner decision** (§9, owner item 1) because it is a resource allocation, not an
 engineering choice.
 
@@ -1700,58 +1710,56 @@ adapters, and every gate in §6 that is not marked as blocked above.
 
 ## 10. Reproducing every number on this page
 
-```bash
-# The doc build this page must not break
-pnpm verify:docs
+    # The doc build this page must not break
+    pnpm verify:docs
 
-# §1.3 — the ceiling (needs the OGhidra checkout; not vendored)
-python research/decomp/data/build_tier_survey.py --check
+    # §1.3 — the ceiling (needs the OGhidra checkout; not vendored)
+    python research/decomp/data/build_tier_survey.py --check
 
-# §1.2 — the complete evidence inventory, and the reference_kind finding
-ls research/decomp/data/oracle-results/
-grep -o '"reference_kind": "[a-z_]*"' research/decomp/data/oracle-results/*.json
-grep -o '"verdict": "[a-z_]*"'        research/decomp/data/oracle-results/*.transcript.json
+    # §1.2 — the complete evidence inventory, and the reference_kind finding
+    ls research/decomp/data/oracle-results/
+    grep -o '"reference_kind": "[a-z_]*"' research/decomp/data/oracle-results/*.json
+    grep -o '"verdict": "[a-z_]*"'        research/decomp/data/oracle-results/*.transcript.json
 
-# §1.6 — the capture-plan ceiling, the refusal split, and the "zero units ready" finding
-python - <<'PY'
-import json, collections
-d = json.load(open('research/decomp/data/transcript-work-queue.json'))
-print(d['totals'])
-c = collections.Counter(r['refusal'] or 'CAPTURABLE' for u in d['units'] for r in u['rows'])
-print(dict(c))
-print('units full_coverage      :', sum(1 for u in d['units'] if u['full_coverage']))
-print('units full AND all firing:', sum(1 for u in d['units']
-      if u['full_coverage'] and u.get('observed_firing', 0) == u['exports']))
-print('distinct scenarios       :', len({u['scenario'] for u in d['units']}))
-PY
+    # §1.6 — the capture-plan ceiling, the refusal split, and the "zero units ready" finding
+    python - <<'PY'
+    import json, collections
+    d = json.load(open('research/decomp/data/transcript-work-queue.json'))
+    print(d['totals'])
+    c = collections.Counter(r['refusal'] or 'CAPTURABLE' for u in d['units'] for r in u['rows'])
+    print(dict(c))
+    print('units full_coverage      :', sum(1 for u in d['units'] if u['full_coverage']))
+    print('units full AND all firing:', sum(1 for u in d['units']
+          if u['full_coverage'] and u.get('observed_firing', 0) == u['exports']))
+    print('distinct scenarios       :', len({u['scenario'] for u in d['units']}))
+    PY
 
-# §1.4 — the ladder ceiling
-cat research/decomp/data/composition-ladder.json
+    # §1.4 — the ladder ceiling
+    cat research/decomp/data/composition-ladder.json
 
-# §1.2 — replay the spine capture (no emulator needed)
-node research/decomp/oracle-harness/run-spine.mjs \
-  --capture research/decomp/oracle-harness/corpora/spine-run-main-game-loop.boundary.jsonl
+    # §1.2 — replay the spine capture (no emulator needed)
+    node research/decomp/oracle-harness/run-spine.mjs \
+      --capture research/decomp/oracle-harness/corpora/spine-run-main-game-loop.boundary.jsonl
 
-# §2 E4 — the stack-local class, which lives only in git history
-git log -1 --format=%b 612a1934
+    # §2 E4 — the stack-local class, which lives only in git history
+    git log -1 --format=%b 612a1934
 
-# §1.8 — throughput. MACHINE-LOCAL: gitignored, not reproducible from a clone.
-python - <<'PY'
-import json, collections
-ev = []
-for line in open('research/decomp/generated/finish-game-port/events.jsonl',
-                 encoding='utf-8', errors='replace'):
-    line = line.strip()
-    if line:
-        try: ev.append(json.loads(line))
-        except Exception: pass
-g = [e for e in ev if e['kind'] == 'wasm_unit_green']
-print('started', sum(1 for e in ev if e['kind'] == 'wasm_unit_started'),
-      'red',     sum(1 for e in ev if e['kind'] == 'wasm_unit_red'),
-      'green',   len(g))
-print(sorted(collections.Counter(e['timestamp'][:10] for e in g).items()))
-PY
-```
+    # §1.8 — throughput. MACHINE-LOCAL: gitignored, not reproducible from a clone.
+    python - <<'PY'
+    import json, collections
+    ev = []
+    for line in open('research/decomp/generated/finish-game-port/events.jsonl',
+                     encoding='utf-8', errors='replace'):
+        line = line.strip()
+        if line:
+            try: ev.append(json.loads(line))
+            except Exception: pass
+    g = [e for e in ev if e['kind'] == 'wasm_unit_green']
+    print('started', sum(1 for e in ev if e['kind'] == 'wasm_unit_started'),
+          'red',     sum(1 for e in ev if e['kind'] == 'wasm_unit_red'),
+          'green',   len(g))
+    print(sorted(collections.Counter(e['timestamp'][:10] for e in g).items()))
+    PY
 
 Where a number came from a source file rather than an artifact, the `file:line` is inline in
 the text. Where it came from the driver's gitignored state, it is labelled machine-local at

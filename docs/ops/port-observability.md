@@ -90,7 +90,7 @@ discarded stream also destroys recoverable header work on a mid-generation disco
 
 Project observed events into these phases; never rewrite source state.
 
-```
+```text
 supervisor: manual-paused -> loading -> running -> stopping -> releasing -> manual-paused
 unit:       pending -> selected -> porting -> compile -> repair -> link -> oracle -> assembly
 unit terminal evidence: verified | staged-unverified | retryable | structural-ineligible | revoked

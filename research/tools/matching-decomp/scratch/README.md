@@ -11,7 +11,7 @@ the loop submits and what a first iteration looks like — they are not results.
 
 To verify one, once a licensed CodeWarrior for GameCube is installed:
 
-```
+```text
 python research/tools/matching-decomp/match.py \
     --function zz_008bbc0_ \
     --src research/tools/matching-decomp/scratch/zz_008bbc0_/cand.c \

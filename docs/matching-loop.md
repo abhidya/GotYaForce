@@ -7,7 +7,6 @@
 > Older tables and compiler-blocked classifications are historical, not current
 > totals. See [current lanes and acceptance gates](port-completion.md).
 
-
 **Date: 2026-09-04.** Status: **BUILT AND RUN. 570 new functions are byte-identical to
 retail, and the loop that produced them never called a model.**
 
@@ -46,7 +45,7 @@ So the only lever that moves the number is **iterations per function**, and the 
 iteration is the one that is never issued. Three of this loop's four stages remove
 iterations by not calling a model at all.
 
-```
+```text
 seed      candidate 0, derived MECHANICALLY from the retail encodings + the link
           map.  No model.  A match here costs one 20 ms compile.
 permute   when a candidate is close, mutate the C mechanically and compile the
@@ -82,14 +81,14 @@ Four seeders, tried in order:
 | `empty` | a bare `blr` → `void f(void) {}` | 118 |
 | `wrapper` | the Metrowerks non-leaf frame with exactly one `bl`, with `li`/`mr` argument setup; the callee's name comes from the link map | 134 |
 | `leaf` | straight-line leaves: loads, stores, immediates, register moves, sign extension, and one leading null guard compiled to `beqlr` | 140 |
-| `cfg` | **control flow**: a basic-block graph over the retail bytes, structured into `if`/`else`, early `return` and `&&`/`||`, with the symbolic evaluator carried across `bl` boundaries and globals named through `datareloc`. [`seed_cfg.py`](../research/tools/matching-decomp/seed_cfg.py), §10 | 178 |
+| `cfg` | **control flow**: a basic-block graph over the retail bytes, structured into `if`/`else`, early `return` and `&&`/`\|\|`, with the symbolic evaluator carried across `bl` boundaries and globals named through `datareloc`. [`seed_cfg.py`](../research/tools/matching-decomp/seed_cfg.py), §10 | 178 |
 
 The `leaf` seeder is a small symbolic evaluator, not a template bank. It walks the decoded
 instructions carrying an expression per register (`CONST k`, `ARG i`,
 `FIELD(arg, offset, width, signed)`), emits one C statement per store, and reconstructs a
 struct per pointer argument with exact byte offsets:
 
-```
+```text
 $ python research/tools/matching-decomp/loop.py seed --function zz_02650c0_ --check
 /* seeder: leaf */
 typedef struct S0 {
@@ -189,7 +188,7 @@ implements that, and `objdiff.compare` now applies it. **The rule:**
 **The small-data bases are not a guess.** Two independent derivations, cross-checked at
 load time; `datareloc` refuses to produce bases at all if they disagree.
 
-```
+```text
 a)  the ROM's own boot code, the tail of __init_registers:
       8000332c  3c408043  lis  r2,  0x8043     8043ea20 = _SDA2_BASE_
       80003330  6042ea20  ori  r2,  r2, 0xea20
@@ -231,7 +230,7 @@ records only what the strengthened oracle calls `MATCH`. `loop.py`'s own seeders
 untouched; the seeder lane lifts its refusal by calling `datareloc.global_symbol` /
 `global_decl` / `sda_bases`, documented at the foot of `datareloc.py`.
 
-```
+```text
 $ python research/tools/matching-decomp/sda_recover.py --record
 
 SMALL-DATA RECOVERY  targets=104
@@ -320,7 +319,7 @@ The spike's §3.1.5 identified **233 functions sharing an exact matched shape** 
 its thirteen as the near-certain next matches. This measurement puts the number at **234**
 (the wrapper shape is 115 in the link map, not 114); 221 of them were not already matched.
 
-```
+```text
 $ python research/tools/matching-decomp/loop.py run --class shape-shared --no-llm
 
 RUN shape-shared  targets=221  wall=4.5s  compiles=171  compile_s=2.3
@@ -398,7 +397,7 @@ difference:
 
 The shape of it, from `zz_0283a90_`:
 
-```
+```text
 80283a90  stw r4, 0x1318(r3)   |   stw r4, 0x1318(r3)
 80283a94  li r0, 0             |<< stw r5, 0x131c(r3)
 80283a98  stw r5, 0x131c(r3)   |<< li r0, 0
@@ -424,7 +423,7 @@ would be a lie.**
 
 ## 5. Results: the free-win fraction corpus-wide
 
-```
+```text
 $ python research/tools/matching-decomp/loop.py run --all-compilable \
       --max-insns 9999 --no-llm --no-permute
 
@@ -522,7 +521,7 @@ on.
 
 **Recorded, not live — the model step.** The server answers on `127.0.0.1:8888`, but:
 
-```
+```text
 $ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8888/v1/models
 {"id":"unsloth/Qwen3.8-27B-GGUF", ... "loaded":false, ...}   # every model: loaded:false
 
@@ -535,7 +534,7 @@ leased to another tenant, so **no completion was issued and there are no live mo
 numbers in this document.** The model path is instead exercised end to end against a
 reconstructed reply, in `loop.py selftest` group S9:
 
-```
+```text
 == S9  end to end: wrong candidate -> oracle -> model -> MATCH ==
   [ok  ] the wrong candidate is rejected
   [ok  ] the oracle localises the loss of extsb
@@ -713,7 +712,7 @@ section is what happened when that was acted on. The tier is
 registered as a fourth entry in `loop.py`'s `SEEDERS`; the compiler fork and `census*` are
 untouched, and `verify.py` needed no change.
 
-```
+```text
 $ python research/tools/matching-decomp/loop.py run --all-compilable \
       --max-insns 9999 --no-llm --no-permute --tag cfg-seed
 
@@ -924,7 +923,7 @@ know it is wrong:
 > epilogue.** Retail restores the LR before the callee-saved GPRs; `mwcc-rs` restores them
 > the other way round. Every other instruction in those functions is byte-identical:
 >
-> ```
+> ```text
 > 800750f0  lwz r0, 0x14(r1)     |<< lwz r31, 0xc(r1)
 > 800750f4  lwz r31, 0xc(r1)     |<< lwz r0, 0x14(r1)
 > 800750f8  mtlr r0              |   mtlr r0
@@ -982,7 +981,6 @@ silently mistype it, and that is the error worth avoiding. Covered by selftest g
 CPU only. The GPU lease, the model server, the supervisor and the live pipeline state were
 not touched; nothing was downloaded; the retail GCM was read and never written.
 
-
 ## Non-rotating bitmask lane (2026-11-11)
 
 `seed_cfg.Lifter.rlwinm` now models every `sh=0` mask range, including masks
@@ -997,7 +995,6 @@ passed fresh retail/compiler verification (**690 ok, 0 failed**). There are now
 4,198 seeder refusals and 331 compiler/C mismatches. These are not total-game
 completion percentages. The existing high-bit signed-comparison rendering limit
 is documented in the completion checklist; no admitted source uses that case.
-
 
 ## Counted-call loop lane (2026-11-11)
 
@@ -1024,7 +1021,6 @@ superseded, not evidence that hundreds of additional functions now match.
 Full official verification after this lane: **691 ok, 0 failed** (683 functions
 and eight controls). Portable oracle/seeder suite: **40 tests passed**. Loop
 selftest: **71 passed**. The added source hash and independent review passed.
-
 
 ## Exact-entry call aliases (2026-11-11)
 
@@ -1053,7 +1049,6 @@ functions and eight controls). Portable oracle/seeder suite: **51 passed**;
 loop selftest: **71 passed**. Independent review and all 63 follow-up source
 hashes passed. Coverage remains **4,739 / 701,464 instructions (0.6756%)**, not
 a whole-game completion percentage.
-
 
 ## Bounded permutation lane (2026-11-11)
 

@@ -174,7 +174,7 @@ signature.
 The one machine-state input the function needs is **r13, the small-data-area base**, and it
 comes out of the ROM's own `__init_registers`:
 
-```
+```text
 8000332c  lis  r2, -0x7fbd      ->  r2  = 0x8043ea20
 80003334  lis  r13, -0x7fbd     ->  r13 = 0x8043b5a0
 80003338  ori  r13, r13, 0xb5a0
@@ -262,7 +262,7 @@ replayed, not computed).
 **This is the spike's most consequential single result**, because of what this function is.
 `FUN_800c4468` is 16 instructions:
 
-```
+```text
 800c4478  mr    r31, r3
 800c447c  addi  r4, r31, 0x114
 800c4480  lwz   r3, 0xe0(r3)

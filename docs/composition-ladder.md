@@ -473,10 +473,8 @@ it forwards a live object pointer (never zero), and its other exits are
 (`extern int f();` -- 201 of 239 owner-symbol variants have that shape) with the
 owner prototype and never probes it. There is one carve-out:
 
-```python
-if supersede and owner.projection.abi_tuple.return_type == "void" and not result_unused:
-    substitute = None if owner_defined_here else _import_safe_prototype(owner)
-```
+    if supersede and owner.projection.abi_tuple.return_type == "void" and not result_unused:
+        substitute = None if owner_defined_here else _import_safe_prototype(owner)
 
 A **void** owner whose result some unit **consumes**, when the owner's own unit
 is **in the window**, cannot be superseded -- substitution is refused and the

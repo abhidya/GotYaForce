@@ -443,9 +443,9 @@ Mechanics that matter:
 **Feature branches must be based on product `main`, not on the artifact lineage.** Basing a
 branch on `port-staging` has already been done once by mistake and is invisible in a diff.
 Verify before review with `git merge-base --is-ancestor <port-staging-sha> <tip>` — it must
-exit **1**. (See also the `AGENTS.md` git traps: the driver publishes `HEAD` to
-`refs/heads/port-staging` with an explicit refspec, so moving `HEAD` off that lineage stops
-the port outright.)
+exit **1**. The [retired rig's Git rules](../ops/retired-windows-rig.md#git-traps)
+explain why moving `HEAD` off that lineage stopped the port. The driver published
+`HEAD` to `refs/heads/port-staging` with an explicit refspec.
 
 ---
 
@@ -665,7 +665,7 @@ The set most likely to bite again. Traps about the machine itself are in
    runs at driver startup and requeues with a journal transition; its docstring calls that
    "the normal path, not an exception". A stale `wasm-units.lock` whose holder is genuinely
    dead is reclaimed automatically. See also the settle-through-journal rule in
-   [`AGENTS.md`](../../AGENTS.md).
+   the [retired rig runbook](../ops/retired-windows-rig.md#killing-a-dead-end-unit).
 8. **`_preflight_dialect` refused every real staged file.** A declaration site's span walks
    back to the previous statement terminator, so the first declaration in a container
    swallows any leading `#include` / `#ifndef`. Every real staged `gnt4_shim.h` and `unit.c`

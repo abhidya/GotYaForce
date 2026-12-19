@@ -15,9 +15,10 @@
 > pipeline's historical record, and for the current route, read, in order:
 >
 > - [`docs/matching-decompilation-spike.md`](../../docs/matching-decompilation-spike.md) and
->   [`docs/matching-loop.md`](../../docs/matching-loop.md) — the **current route**: 405
->   functions byte-identical to retail (0.2528 % of the game's instructions), and why the
->   compiler, not the model, is the binding constraint.
+>   [`docs/matching-loop.md`](../../docs/matching-loop.md) describe the September 2026
+>   snapshot of 405 functions. See the [generated reference](../../docs/generated-reference.md)
+>   for current totals and the [completion checklist](../../docs/port-completion.md)
+>   for verification limits.
 > - [`docs/verification-status.md`](../../docs/verification-status.md) — **what is actually
 >   proven** on the wasm track: the tier vocabulary, the measured ceiling (80.8 % of the
 >   10,954 functions are eligible for *some* verification standard, 19.2 % for none), and
@@ -287,7 +288,7 @@ viewport path → self-test — becomes the template the August source-owned wav
 Eagle Jet importer POC that proves an OGhidra→port artifact pipeline.
 
 - **Tooling / POC (`993e0716`, `d653fd4b`, `1384c55f`, 2026-07-30):** `993e0716` documents status
-  + adds OGhidra port tooling (`scripts/import-oghidra-port-artifact.mjs`,
+  \+ adds OGhidra port tooling (`scripts/import-oghidra-port-artifact.mjs`,
   `scripts/lib/oghidra-port-import.mjs` 479 lines, `scripts/verify-oghidra-eagle-jet-live.mjs`,
   `8012b458.port.json` 1968 lines, `8012b458.port.validation.json`). `d653fd4b` + `1384c55f`:
   Eagle Jet (`FUN_8012b458`) port POC with validated importer evidence — `scripts/finish-game-port
@@ -321,7 +322,7 @@ Eagle Jet importer POC that proves an OGhidra→port artifact pipeline.
     `zz_000598c_` @0x8000598c (`b4c8839c` — pointer-table accessor
     `PTR_DAT_804335a0[DAT_804360c0] + param_1*0x10`, NULL when `DAT_804360c0==0`),
     `zz_00059b8_` @0x800059b8 (`f8055d07` — camera/view setup: predefined vectors + look-at matrix
-    + graphics-state pointer updates).
+    \+ graphics-state pointer updates).
 
 **Subsystems lit up by the pipeline:** deterministic PRNG (battle step loop + Gotcha-Box
 settlement), real boot memory init, real camera/view setup (later superseded by `sourceCamera.ts`),
@@ -466,7 +467,7 @@ this commit (host-decoded stream events for the newly-routed families); `data/in
 ## ★ 2026-07-12 session part 2: Girl cluster (14 borgs / 8 families) + Titan/Panther + Machine Red/Blue + Cyber Machine bespoke wave
 
 Four commits (`bf41dc2a` → `4ebb84f8` → `f3a0e064` → `8c695680` → `076619eb`) land the bespoke
-family wave driven by the SDD fleet-task briefs (`.superpowers/sdd/fleet-task-4a/4b/4c-*`).
+family wave. See the [fleet plan](state-machine-fleet-plan-2026-07-12.md) for the handoff.
 `rom.selfcheck.ts` grew by **~840 asserts** across the wave; `battleScene.morph.selfcheck.ts`
 (+160 lines) covers the new morph-target render path.
 
@@ -507,8 +508,8 @@ scopes the full-body exit, and the upper-body vs full-body split is no longer co
 for Machine Red (0x800c91bc) and Machine Blue (0x800ce730) — these share visual themes, NOT
 action tables, so neither aliases to `DEFAULT_CONFIGS`. Full boot.dol pointer tables retained as
 executable documentation: `MACHINE_RED_ROUTES` {root 0x800c94d4, actionTable 0x8030a558,
-actions[3], variants[3][6]} and `MACHINE_BLUE_ROUTES` {root 0x800cea5c, actionTable 0x8030ce34,
-actions[5], variants[5][5]}. 8 borgs covered: pl0600/08/16/1c (Red) + pl0601/09/17/1d (Blue).
+actions[3], `variants[3][6]`} and `MACHINE_BLUE_ROUTES` {root 0x800cea5c, actionTable 0x8030ce34,
+actions[5], `variants[5][5]`}. 8 borgs covered: pl0600/08/16/1c (Red) + pl0601/09/17/1d (Blue).
 `MachineFamilyCtx` exposes `onMachineRoute` and `onMachineHardpointDeploy` (the `zz_013212c_`
 third-argument identity `actor+0x14c+index` — bridge-owned byte, affected actions stay partial
 until the callee's mutation contract is decoded). Action 3/4 gated off for pl0609/pl061d (the
@@ -558,13 +559,13 @@ desktop/mobile screenshots. New `scripts/selfcheck-game-session.mjs` (253 lines)
 `apps/game/src/gameSession.ts` (+439 lines) and `ui/menuScreenHost.ts` (+108 lines) refactor the
 menu/screen flow.
 
-**Fleet-task scaffolding (`1eedd57a`, `c1cc643b`):** the `.superpowers/sdd/fleet-task-*` brief /
-report / review trail records the decomposition that drove the Girl + Titan/Panther + Machine
-Red/Blue + Cyber Machine wave above (commits `09ac60b4` → `076619eb` are the realization of those
-briefs). Honest scope: these two commits are pure task-state checkpoints, no port code.
+**Fleet-task records.** Commits `1eedd57a` and `c1cc643b` preserve the original task
+handoffs. Review the implementation and tests in `09ac60b4` through `076619eb` for
+the Girl, Titan/Panther, Machine Red/Blue and Cyber Machine changes.
 
 **Intermediate fleet progress (2026-07-06 → 2026-07-09, same window, not previously synthesized
 above the 2026-07-06 part-4 entry):**
+
 - **`5d09fe3c` (2026-07-06)** — **Samurai cluster (13 borgs)** in `families/samurai.ts` +
   `families/melee-samurai.ts`: NORMAL/ZETA/DEMON/VAMPIRE/SONIC/SHOGUN/CHRONO SAMURAI + DEATH BORG
   ZETA I-IV (pl0700-070d minus pl0706). Shared 5-phase ranged (S-A @0x8033ed0c) + 3-phase melee
@@ -616,7 +617,7 @@ titan/panther/victory composites (morph@[2] + aimed-shot/charge3@[3]). DEATH BOR
 
 **CPU AI: waypoint policy DERIVED and the ROM AI is now the LIVE DEFAULT**
 (`useRomAi !== false`). The ai-state-handlers decode (wf_2d3592b3-0d4; 50 claims, ~10
-verifier corrections incl. scenario-10 no-clamp, zz_0023b18_ polarity, real cadence2 rows
+verifier corrections incl. scenario-10 no-clamp, `zz_0023b18_` polarity, real cadence2 rows
 {602…}/{180…}/{170…}/{160…}, OR-gate attack semantics, 5.625° jitter steps) delivered the
 missing waypoint system: `rom/rom-waypoint.ts` ports FUN_8002400c (ring waypoint of
 PER-BORG radius = record +0x114 around the target, bearing = atan2(self−target) + per-class
@@ -696,7 +697,7 @@ Multi-agent verified static dig (every claim independently adversarially re-veri
 corpus + raw DOL bytes before landing; workflow `wf_9213949b-b42`). Three deliverables:
 
 1. **Family-ctor anim-bank binding SOLVED** (`title-intro-residuals-decode-2026-07-06.md` §1,
-   behavior-notes (bf)): `PTR_PTR_802d3224`[familyByte][variantByte] → ctor. Normal Ninja ctor
+   behavior-notes (bf)): `PTR_PTR_802d3224[familyByte][variantByte]` → ctor. Normal Ninja ctor
    **0x8006f4f8 is a Ghidra-missed function** (raw-disasm read; serves pl0000 + pl000a — Sasuke
    differs ONLY in descriptor +0x4b0, so one family port covers both). G RED ctor zz_018ccfc_
    (0x615/0x629/0x62a). Full anim chain DERIVED end-to-end incl. the previously-missing
@@ -737,7 +738,7 @@ corpus + raw DOL bytes before landing; workflow `wf_9213949b-b42`). Three delive
 combo-reconcile root-cause + a real projectile-drop sign bug fixed** (verified workflow
 `wf_a6dd44f6-f67`; full record `nn-family-decode-2026-07-06.md` + behavior-notes (bh)/(bi)):
 
-4. **NORMAL NINJA family landed** — Tier D grows to 2/~31 families. The big architecture
+**4. NORMAL NINJA family landed** — Tier D grows to 2/~31 families. The big architecture
    find: pl0000's X-special routes to a **SHARED engine machine** (zz_00ff2bc_ @0x800ff2bc,
    3 phases) parameterized by a per-family config block — ported once as
    `families/shared-x-special.ts`; `families/ninja.ts` adds the family callback (backflip
@@ -750,18 +751,21 @@ combo-reconcile root-cause + a real projectile-drop sign bug fixed** (verified w
    Actions 0/1 (B-combo, lunge — incl. a second shared machine zz_00fed6c_) transcribed
    to phase granularity in the doc, not yet ported. `pnpm selfcheck:rom` green with 3 new
    ninja test blocks.
-5. **comboHits vs ladder 58-borg disagreement ROOT-CAUSED** (behavior-notes (bi), 11/11
+
+**5. comboHits vs ladder 58-borg disagreement ROOT-CAUSED** (behavior-notes (bi), 11/11
    claims verified): 83% = stale asset inventory + a heuristic-ordering bug (runtime
    already correct via the ladder override — raw-data hygiene only); **3 borgs were a real
    port bug — FIXED**: stepFromKind now accepts −1/−2 open-window sentinel records
    (labeled TUNED active length 8), restoring pl0501→2 / pl0a00→3 / pl0a02→3 (= ROM
    armed-rung = asset counts); 7 borgs honestly UNRESOLVED (ninja whiff-rung + table-end
    shapes — need a live trace; do NOT blanket-fix).
-6. **Drive-by REAL BUG fixed**: 31096d1c's ROM projectile-variant wiring fed the ROM's
+
+**6. Drive-by REAL BUG fixed**: 31096d1c's ROM projectile-variant wiring fed the ROM's
    NEGATIVE-down drop values into the port's POSITIVE-down `Projectile.drop`
    (`vel.y -= drop`) — ROM-droppy bullets ROSE. Caught by assertChargeShotTiers (the one
    suite 31096d1c didn't run); fixed at the spawnProjectile boundary + assert hardened.
-7. **VALIDATED**: `pnpm -r run build` clean; `pnpm selfcheck:rom` all-pass; full combat
+
+**7. VALIDATED**: `pnpm -r run build` clean; `pnpm selfcheck:rom` all-pass; full combat
    selfcheck PASS; 1P challenge smoke PASS (resolvedFrame 5191→6524, expected — ROM-variant
    bullets now actually fall + the ninja X blink-away changed spacing); 11-stage +
    family-variant smokes PASS; projectile 36/36; xammo 32/32; menu-flow PASS. TitleIntro
@@ -801,6 +805,7 @@ extractor (`scripts/extract-family-cue-tables.mjs`) resolved 17/30 families' dir
 
 **NOT YET PORTED (see `packages/combat/src/rom/PORTING.md` for the full tracker + per-family
 recipe):**
+
 - G RED's OWN other actions — B-melee/dash/B-charge (actionIndex 0/1/3/4 of the same
   `chunk_0047.c` dispatcher) — only the X-special (actionIndex 2) is ported so far.
 - **~30 other families' state machines** (Star Hero's X dash, Sword Knight's specials, etc.) —
@@ -1045,12 +1050,13 @@ kind-0-for-everyone heuristic (G RED-only ground truth).
 
 **A. Every shipped runtime GLB had BLANK embedded textures (root cause of "the game looks
 broken").** Two pipeline bugs, both fixed and the full fleet re-exported:
+
 1. `tools/HSDLib/HSDRawViewer/IO/ModelExporter.cs` — texture PNGs were named
    `Texture_{count}` PER SUB-MODEL into a shared directory (later sub-models overwrote
    earlier files with different content), and the diffuse/specular map binding always read
    the texture-LIST-HEAD image instead of the current TObj (mis-texturing every
    multi-texture material). Fixed: content-hash texture names (`Texture_{FNV1a:X8}_{fmt}`)
-   + per-TObj binding. pl0615's arc has 4 distinct images; the old export shipped 3 with a
+   \+ per-TObj binding. pl0615's arc has 4 distinct images; the old export shipped 3 with a
    collision.
 2. `scripts/convert-runtime-models-to-glb.mjs` — the Node Image polyfill dispatched "load"
    via queueMicrotask, but @napi-rs/canvas decodes images ASYNCHRONOUSLY after `src=`, so
@@ -1125,6 +1131,7 @@ selection; mot event-track extraction → melee kind/frame wiring; per-family va
 shot kind selection.
 
 **B6. SLICE 3 COMPLETE + SLICES 6/8/9 (2026-07-04 third pass).**
+
 - **Family damage records EXTRACTED + WIRED**: gen-family-damage-records.mjs resolves all
   208 borgs' +0x27c tables via per-borg ctor emulation (124 distinct tables; family-01
   validates byte-for-byte; pl0806's 1-record table is real ROM packing). Runtime: plain
@@ -1452,6 +1459,7 @@ ported and tested (15 combat suites + 3 challenge selfchecks green). Source map:
 role-identified (`identified-functions.json`). What remains splits into exactly three buckets:
 
 **A. Needs a LIVE DOLPHIN SESSION (you drive; I run the presets) — the only true blockers:**
+
 1. **T3 — Power-Burst meter FILL** ("fills as you inflict/receive damage"). The burst state machine,
    arm window, and damage-multiplier EFFECT are mapped (be); only the fill *source* isn't static.
    Trace: watch the burst gauge field vs damage events. Unblocks the burst HUD meter + full burst.
@@ -1551,20 +1559,18 @@ Port: `packages/combat/src/*`. Full per-mechanic detail: `attack-mechanics-findi
 | Guard/40 data rule | **DONE (2026-07-05, T1)** | damageFormula.ts victimStatusImmunityA gate, combat.ts applyHit | zz_003cd5c_ chunk_0004.c:6814-6817; victim mask = pldata+0xa8 (movementData.ts statusImmunityMasksForBorgId) | — (retired the old blockDivisorActive caller-flag stand-in) |
 | Gauge stagger (down/balance) | DONE | gauges.ts + applyHit | (ag)/(ah)/(s) | — |
 | Knockback **direction** | DONE (mode 1) + yaw trim (T8, 2026-07-05) | physics/knockback.ts, combat.ts (angleTrimByteToBam16 now fed a real value) | zz_00300bc_ (p); trim bytes +0x14/+0x15 (T8) | modes 0/2/3/4 need muzzle/camera vectors |
-| Knockback **magnitude** | **WIRED (2026-07-05, T6)** — ground/launch table selection + real per-frame decel/gravity integration | gauges.ts knockbackGroundSpeedForRecord/knockbackScaleRatio, combat.ts applyHit, movement.ts reaction-integration branch | DAT_802dd8a0[idx]=idx*7 (zz_005ec20_) vs     DAT_802d3664[idx]=(idx+1)*8 (FUN_8005ed38), decel -speed/20 / -0.1, gravity -1.2 (T6) | T5 scale-ratio
-    WIRED via `tierSizeScale()` (2026-07-05); per-borg reaction-anim LENGTHS wired fleet-partial
-    (111/208 ground + 175/208 launch DERIVED via `data/reactionAnimLengths.json`) |
+| Knockback **magnitude** | **WIRED (2026-07-05, T6)** — ground/launch table selection + real per-frame decel/gravity integration | gauges.ts knockbackGroundSpeedForRecord/knockbackScaleRatio, combat.ts applyHit, movement.ts reaction-integration branch | DAT_802dd8a0[idx]=idx*7 (zz_005ec20_) vs     DAT_802d3664[idx]=(idx+1)*8 (FUN_8005ed38), decel -speed/20 / -0.1, gravity -1.2 (T6) | T5 scale-ratio WIRED via `tierSizeScale()` (2026-07-05); per-borg reaction-anim LENGTHS wired fleet-partial (111/208 ground + 175/208 launch DERIVED via `data/reactionAnimLengths.json`) |
 | Reaction ANIM-GATED release | **MECHANISM WIRED, VALUE TUNED-fallback (2026-07-05, T6)** | combat.ts reactionAnimLengthFrames/enterDown/stepActionState | actor+0x1d0e completion flag (T6) | no per-borg reaction-clip length export exists in this port yet — single-seam fallback, ready for real data |
 | B/X contextual resolve | **type resolver IMPLEMENTED (2a08a35c)** | command.ts resolveCommandType() | tester priority FUN_800699d8:228-238 (bd) | wire into stepAttacks (ATK-003); subtype+pad-button binding still need state/pad-decode |
 | Melee contexts (5-way) | schema | movementContextOf | subtype +0x586; wiki 5-context (av) | trace T2 |
-| Ammo/refill (3 weapon cells) | DONE (values extracted) | ammo.selftest, combat.ts | zz_006dbe0_/006dcc0_/006de10_ (ai/aw) | X-attack→cell-1 (survey UI #2); types 2/3 = dead (ax) |
+| Ammo/refill (3 weapon cells) | DONE (values extracted) | ammo.selftest, combat.ts | `zz_006dbe0_/006dcc0_/006de10_` (ai/aw) | X-attack→cell-1 (survey UI #2); types 2/3 = dead (ax) |
 | Penetration (none/borgs/total) | data (moveProperties) | borgMoveProperties.json | wiki (aw) + rehit chunk_0013 (O) | trace T6 to confirm engine gate |
 | Projectile solidity/PvP | data + BLOCKED | moveProperties | shape table 0x802da740 = NOT pvp (at) | trace T5 |
 | Hyper / Power Burst | **SIDE-WIDE + ally-passthrough WIRED (2026-07-05, T3)** | burst.ts, battle.ts activateSideWideBurst/drainPowerBursts, combat.ts burstAllyPassthroughBlocks | +0x6fb/+0x6fc, zz_005b2b8_ (aj/S); ally-passthrough zz_002fd7c_ (T3) | burst-END side timer (+0x10c/+0x10e=600) clear site still trace-gated — port ends the whole side together off the metered presser's own meter instead |
 | Fusion | data + shell (ATK-018); **activation DESIGN done 2026-10-20 (fusion-activation-design-2026-10-20.md): state machine fully decoded from corpus (+0x6fb = arm window only, reconciled); blocked on port identity-swap seam + control split** | fusion-pairs JSON | pair table 0x802d352c (aj); zz_005b678_/zz_005b2b8_ + FUN_80062c7c/FUN_80062e44 | trace T3 (co-op control split) |
 | Statuses (id/timer/immunity) | framework DERIVED (bd), catalog T8-blocked | status.ts | +0x71a=immunity-idx+bone-idx (NOT behavior-selector); tick FUN_8005a378 id-agnostic (bd) | port isImmune/i-frames/hitstun; per-id wiki behaviors genuinely need T8 trace |
 | Hit-inflicted status (slow/haste/freeze/grow-shrink) | **DONE (2026-07-04)** | combat.ts applyHitInflictedStatus/stepHitStatus, timescale.ts statusTimescale | resolve_hitbox_target_effects_and_damage @0x8002e2a8 (chunk_0003.c:7621-8157) | — (separate mechanism from the +0x71a statusId shell above) |
-| Hit-impact effect selection (record impactEffectId u8+0x09) | **DECODED+WIRED end-to-end incl. texId hop (2026-07-04, impact-effect-id-decode-2026-07-04.md + ptl-format-notes-2026-07-04.md)** | applyHit/stepProjectiles carry the id; battleScene.ts spawnHitFx renders the REAL bank meshes (spawnBankFx + efctBankMeshes.json from scripts/gen-ptl-cell-map.mjs; sprite stand-ins kept only as fallbacks; lifetimes/curves/counts/meshes/colors/blends DERIVED, curve linearization + scatter + yaw heuristic TUNED) | chunk_0003.c:8087-8156 → zz_0019550_ @0x80019550 → table 0x802c7ed0 → variant handlers + keyframe tracks → zz_0006fb4_ @80006fb4: texId = scene_data JOBJDesc index of efct00_mdl.arc (=efct.pzz member1, bank zz_0042954_/zz_0006c88_) | locate subVariant (+0x12) reader (ids 2-7 palette?); matAnim AOBJ color tracks |
+| Hit-impact effect selection (record impactEffectId u8+0x09) | **DECODED+WIRED end-to-end incl. texId hop (2026-07-04, impact-effect-id-decode-2026-07-04.md + ptl-format-notes-2026-07-04.md)** | applyHit/stepProjectiles carry the id; battleScene.ts spawnHitFx renders the REAL bank meshes (spawnBankFx + efctBankMeshes.json from scripts/gen-ptl-cell-map.mjs; sprite stand-ins kept only as fallbacks; lifetimes/curves/counts/meshes/colors/blends DERIVED, curve linearization + scatter + yaw heuristic TUNED) | chunk_0003.c:8087-8156 → `zz_0019550_` @0x80019550 → table 0x802c7ed0 → variant handlers + keyframe tracks → `zz_0006fb4_` @80006fb4: texId = scene_data JOBJDesc index of efct00_mdl.arc (=efct.pzz member1, bank zz_0042954_/zz_0006c88_) | locate subVariant (+0x12) reader (ids 2-7 palette?); matAnim AOBJ color tracks |
 | Hero X tier-buff (STAR/PLANET HERO ramming dash) | **DONE (2026-07-04)** | combat.ts applyHeroXBuff/startSpecialAttack | zz_011230c_/FUN_8010f790 (chunk_0031.c:576-617/chunk_0030.c:4004-4026) | — |
 | Vampire lifesteal | **PORTED (aef234f1)** | combat.ts steal+bleed, wired | steal chunk_0003.c:7982/apply 6318/bleed chunk_0006.c:7900 | done: steal=dmg/2 cap@maxHP + 1HP/30f bleed, 47/47 test |
 | Nurse heal | **HP-write ABSENT (ay)** | ATK-019 shell | table 0x802d1130 (ax); no +0x1c6 write reachable | Dolphin-trace +0x1c6 on healed ally |
@@ -1603,6 +1609,7 @@ Port: `apps/game/src/ui/*`, `apps/game/src/main.ts`. ROM: manual (ao), challenge
 
 **Screens (all real components):** MainMenu, SelectDifficulty, SelectPlayers, LoadBoxData,
 SelectForce, ForceBuilder, BattleIntro, Results, PauseMenu.
+
 - MISSING: STORY / VERSUS / ACTION / COLLECTION / TRADE / OPTION are dead menu entries
   (only Challenge + Edit-Force actionable). MainMenu backdrop is captured PNGs, not the live
   3D desk-object selection.
@@ -1610,6 +1617,7 @@ SelectForce, ForceBuilder, BattleIntro, Results, PauseMenu.
   but only on SelectDifficulty/SelectPlayers; SelectForce/MainMenu use ad-hoc tweens.
 
 **HUD (BattleHud.ts / presentation.ts) vs manual (ao):**
+
 | Element | Status | Note |
 |---|---|---|
 | GF energy bars, HP, alert roundel | DONE | — |
@@ -1704,7 +1712,7 @@ Detail in the asset survey (session 2026-07-03) + `research/format-specs/*`, `re
   with billboard hands + tumbling star ring, pulse 0x222/0x444). The archive's matAnim
   color tracks are now EXTRACTED (89 dobjs; gen-ptl-cell-map.mjs → efctBankMeshes.json
   `anim`) and wired where the ROM consumes them: the muzzle flash is DERIVED (bank texId 35
-  + exact id-0 keys + team-frame matAnim tint blue/red) and slow/haste show the DERIVED
+  \+ exact id-0 keys + team-frame matAnim tint blue/red) and slow/haste show the DERIVED
   aura for the sim's 900f timers with the pulse-sampled white↔orange / white↔blue matAnim
   colors. Still TUNED: muzzle position/trigger heuristic + remaining sprite-cell effects
   (death/dash/charge/puffs), curve linearization, burst scatter, orientation yaw, aura
@@ -1749,6 +1757,7 @@ so "disambiguated %" becomes a tracked burn-down like `tuned-burndown.md`.
 ## 7. Ranked roadmap to 1:1
 
 **Tier A — cheap, DERIVED-safe, no trace needed (do next):**
+
 1. ✅ DONE (commit 5010cc64) — Charge-gauge HUD element + yellow→red target-cursor color
    (charge01 + meleeRange HudState fields; reticle tint plumbed through battleScene.sync).
 2. X-attack → weapon-cell-1 ammo consumption + separate X-ammo HUD (ammo model already has
@@ -1775,7 +1784,7 @@ so "disambiguated %" becomes a tracked burn-down like `tuned-burndown.md`.
    steal = floor(dmg/2) heal-on-hit capped at maxHP, passive 1 HP / 30-frame bleed floored at 1.
    HEAL.VAMPIRE_ENABLED flipped on; healing.selftest 47/47.
 9. ✅ DONE + RECONCILED (commits 4cc03780 (ba) + this (bb)) — state→animation dispatch: anim-setter
-   zz_004beb8_ found, 20/34 slots mapped DERIVED_ROM, THEN verified against the port's own extracted
+   `zz_004beb8_` found, 20/34 slots mapped DERIVED_ROM, THEN verified against the port's own extracted
    anim banks: the port's hit=group3 / down=g4s0 are CORRECT (ROM subtable-0 slot 13/14 = port
    group3-slot-13/14 with slot preserved; ROM slot-15 down remapped to g4s0 at load — confirmed by
    the absence of any g00_s15 bank). NO port rewire needed — applying (ba) verbatim would have
@@ -1784,6 +1793,7 @@ so "disambiguated %" becomes a tracked burn-down like `tuned-burndown.md`.
 10. Annotate the 150 understood functions into the index (coverage burn-down).
 
 **Also landed this session (beyond the original Tier-A/B list):**
+
 - ✅ Projectile penetration wired (commit 3fea73e8, OBSERVED_WIKI): borgs whose B-shot is
   cataloged 'borgs'/'total' now fire persistent (pass-through) projectiles. The static half of
   T5/T6 — the engine gate is still the trace's to confirm. projectilePenetration.selftest 7/7.

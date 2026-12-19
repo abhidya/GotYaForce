@@ -1,7 +1,7 @@
 # Gotcha Force Research Atlas
 
 Static site (VitePress + Vue) deployed to GitHub Pages at
-**https://abhidya.github.io/GotYaForce/**.
+[the published atlas](https://abhidya.github.io/GotYaForce/).
 
 All data is curated from `research/` source files — no hand-written JSON.
 
@@ -37,7 +37,7 @@ pnpm build                     # outputs .vitepress/dist/
 
 ## Data flow
 
-```
+```text
 research/**/*.json  ──┐
 research/**/*.md    ──┼──► scripts/curate-data.mjs ──► .vitepress/data/*.json
 research/**/*.csv   ──┘                                       │

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+unset QUALITY_BASE
+exec pnpm lint:staged

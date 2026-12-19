@@ -1,5 +1,10 @@
 # Hand-off prompt: fix the GotchaForce web port against the real ROM decomp
 
+> [!WARNING]
+> **Historical session prompt.** Keep this record for context. Do not execute its
+> instructions as a new assignment. Start with the [agent guide](../../AGENTS.md)
+> and [current project priorities](../../docs/port-completion.md).
+
 Paste this whole thing as the opening message of a new session (Claude Code / Cowork / any
 agent with file + shell access to this repo) to continue the work.
 

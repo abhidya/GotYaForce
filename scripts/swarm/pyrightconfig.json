@@ -1,0 +1,7 @@
+{
+  "extends": "../../pyproject.toml",
+  "include": [".", "../../automation", "../quality"],
+  "extraPaths": ["../.."],
+  "venvPath": "../..",
+  "venv": ".venv"
+}

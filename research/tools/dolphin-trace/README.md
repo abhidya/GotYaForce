@@ -413,14 +413,14 @@ which boundary_green stubs out by construction.
 
 ### Declared exclusions (recorded in every capture header)
 
-* **Memory deltas are watch-set-scoped.** A full MEM1 diff is 24 MB per boundary
+- **Memory deltas are watch-set-scoped.** A full MEM1 diff is 24 MB per boundary
   over a GDB-RSP socket; nothing like that runs at frame rate. Only regions the
   plan declares are diffed. For `run_main_game_loop` this costs nothing
   measurable: its loop body contains **zero loads**, so no callee write can
   change what the spine itself does.
-* **Console stack addresses are excluded** — the wasm module has its own linear
+- **Console stack addresses are excluded** — the wasm module has its own linear
   stack.
-* **K is not owner-approved.** I3's gate says "K owner-approved iterations"; a
+- **K is not owner-approved.** I3's gate says "K owner-approved iterations"; a
   capture taken without an owner in the loop records `k_owner_approved: false`.
 
 ### First real run (2026-08-29): `run_main_game_loop` is NOT `boundary_green`
@@ -434,10 +434,10 @@ K=16 from a cold boot gives 274 calls. Verdict artifact:
 `research/decomp/data/oracle-results/spine-run-main-game-loop.boundary.json`
 (`standard: "boundary_green"`, `verdict: "fail"`).
 
-* **Call sequence: 274/274 exact.** Every callee, in order, across all 16
+- **Call sequence: 274/274 exact.** Every callee, in order, across all 16
   iterations and both pre-loop calls.
-* **Spine-owned write: 0 divergent bytes**, at all 274 boundaries and at the cut.
-* **Arguments: 783 of 920 compared slots diverge.** The first — the one
+- **Spine-owned write: 0 divergent bytes**, at all 274 boundaries and at the cut.
+- **Arguments: 783 of 920 compared slots diverge.** The first — the one
   `run-spine.mjs` names — is call `i=0`, `zz_002a3e4_` arg 14 (`stack+8`).
 
 Root cause, and it is a **corpus** finding, not a port bug: on PPC EABI `r3-r12`
@@ -498,7 +498,7 @@ that prelude ahead of the extraction.
 
 **Result**, same recipe, fresh cold-boot capture, K=16, 274 calls:
 
-```
+```text
 SPINE TOTAL calls=274/274 iterations=16 DIVERGENCE: none VERDICT: BOUNDARY_GREEN
 ```
 
@@ -558,7 +558,9 @@ the spine capture, replayed by `research/decomp/oracle-harness/run-transcript.mj
 Its own module docstring covers what it records and what it refuses. This section
 records what running it across the whole staged corpus cost and taught.
 
-### Recipe
+<a id="recipe-1"></a>
+
+### Transcript capture recipe
 
 ```sh
 # 1. derive the plan from the ROM + the built module (model-free, ~0.5 s)
@@ -658,7 +660,9 @@ What was missing was the **outbound** direction — the companion let something 
 ROM function by address, but nothing rewrote the ROM's own call sites to go *out* through
 it. `research/tools/OGhidra/src/port_indirect_lowering.py` is that rewrite:
 
-    (*(code *)(&PTR_FUN_802d65b0)[*(char *)(param_1 + 0x580)])();
+```c
+(*(code *)(&PTR_FUN_802d65b0)[*(char *)(param_1 + 0x580)])();
+```
 
 becomes a frame build plus `__gf_dispatch_at(site, target, frameptr, classptr)`, and in the
 companion's **trace** mode that entry brackets the dispatch with two declared imports,
@@ -719,7 +723,9 @@ since boot would otherwise read back stale. What the port is *not* given is the 
 selecting the entry is the behaviour under test, and it is derived from the actor state in
 the seeded pointer-argument window.
 
-### Recipe
+<a id="recipe-2"></a>
+
+### Dispatch capture recipe
 
 ```sh
 # 0. rebuild the unit with the lowering + companion trace (offline, model-free)

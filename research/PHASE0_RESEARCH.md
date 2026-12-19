@@ -4,7 +4,7 @@
 > **Scope:** Technical only. Legal/clean-room intentionally omitted per project direction (direct asset extraction + reuse of MIT-licensed tool code assumed acceptable for this personal project).
 > **Confidence labels:** Confirmed (directly verified, 3-0 adversarial vote) / Likely (multiple clues) / Speculative / Unknown.
 > **Region discipline:** NTSC-J = **GG4J**, NTSC-U = **GG4E**, PAL = **GG4P**. Addresses/hashes/layouts are kept per-region and never merged.
-
+>
 > [!WARNING]
 > **Superseded on its headline finding.** This document is a dated Phase-0 snapshot, kept
 > for its source survey and provenance work. Its central claim — that the 3D
@@ -180,6 +180,7 @@ dtk dol split ./extract_<REGION>/sys/main.dol --map GG4E-CSM-20220412.map   # US
 **Memory map (Likely / standard GC):** code+data load at fixed `0x8000_0000+` (MEM1, 24 MB), so runtime↔Ghidra addresses map 1:1 — a halted Dolphin breakpoint address pastes straight into Ghidra `G`.
 
 **Reproducible loop (Confirmed):**
+
 1. Dolphin Memory Engine (or Cheats Search): Unknown-initial-value → iterative Next-Scan on value-change conditions → narrow to a few addresses.
 2. Set read/write breakpoint on the address.
 3. On halt: "Copy address" → Ghidra `G` → paste → read decompiled function.
@@ -188,6 +189,7 @@ dtk dol split ./extract_<REGION>/sys/main.dol --map GG4E-CSM-20220412.map   # US
 **Symbol-DB provenance convention (Confirmed from `data/README.md`):** `gnt4-` = verified from doldecomp; unprefixed = from Dolphin `.dsy` signatures (lower trust); **new symbols get an `abc-` style prefix**. Keep this discipline.
 
 **Struct hypotheses (Speculative — to verify):**
+
 - Borg-data record: fixed-stride table in `plxxxxdata.bin` / `plxxxx.pzz/000`; use the `.hbk` HexWorkshop bookmarks to recover field offsets (stats, GF-energy cost, GET values).
 - Active-borg runtime struct: contains the invincibility timer (offset relative to a base pointer set near `0x8005d4b0`); the base is your handle to HP/state/position fields.
 
@@ -252,6 +254,7 @@ Fidelity: **exact** = must match original numbers; **close** = feel-equivalent; 
 > Diagrams are **reconstruction hypotheses** (Likely/Speculative) except where they restate Confirmed format facts.
 
 **Runtime dependency (hypothesis):**
+
 ```mermaid
 graph TD
   DOL[main.dol — Gekko PPC] --> SDK[Nintendo SDK + CRI middleware]
@@ -265,6 +268,7 @@ graph TD
 ```
 
 **Asset-loading pipeline (mix of Confirmed + hypothesis):**
+
 ```mermaid
 graph LR
   ISO[GCM/ISO] -->|gcmtool ✓| FST[FST files]
@@ -279,6 +283,7 @@ graph LR
 ```
 
 **Combat damage sequence (hypothesis):**
+
 ```mermaid
 sequenceDiagram
   Attacker->>Hitbox: spawn (melee/projectile)
@@ -378,7 +383,7 @@ Ghidra (+GC loader) and Dolphin debugger are the spine; decomp-toolkit for DOL s
 
 ## 15. Repository structure
 
-```
+```text
 gotcha-force-web/
 ├── apps/
 │   └── game/                 # Vite + TS browser app
@@ -419,6 +424,7 @@ gotcha-force-web/
 ---
 
 ### Appendix — verification ledger
+
 - 24 claims Confirmed (3-0). 1 Refuted (0-3): *"HSD statically linked into boot.dol."*
 - Sources: 20 fetched; primary repos + RE wiki dominate; JP wikis Likely-tier for stats.
 - **No hashes verified anywhere in this research** — generate your own per region.

@@ -469,7 +469,7 @@ specific stage or generator, not just the category.
 
 `tev.ts`. The Flipper's fragment stage is a chain of up to 16 stages, each computing
 
-```
+```text
 out = (d  (+/-)  ((1 - c) * a + c * b)  +  bias) * scale
 ```
 
@@ -602,7 +602,7 @@ and the test was wrong.)
 
 **Measured result (2026-08-30, headless Chrome + SwiftShader):**
 
-```
+```text
 GX HLE-host phase PASS (seam only, NO behavioural claim):
 {"checks":74,"bridgedCalls":336,"primitives":8,"droppedFifoBytes":0,
  "unimplementedHits":["gnt4_GXSetFog_bl"],
@@ -764,7 +764,7 @@ plan declares, and requires the stream the host receives to be identical.
 
 **Measured 2026-08-31** on `zz_0027c34_` (0x80027c34), from a live 2v2 battle savestate:
 
-```
+```text
 GX CALLSTREAM TOTAL invocations=4/4 events=124/124 DIVERGENCE: none VERDICT: GX_CALLSTREAM_GREEN
 ```
 

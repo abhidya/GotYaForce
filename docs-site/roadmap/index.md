@@ -8,7 +8,7 @@ import metricsData from '../.vitepress/data/metrics.json'
 
 # Roadmap
 
-Two efforts run in parallel, and they are at very different maturities.
+The browser game and matching research are active. The third section records the retired WASM pipeline.
 
 ## 1. TypeScript recreation — playable, filling in
 
@@ -47,8 +47,11 @@ covering damage profiles, status effects, hyper state, fusion shells, healing, l
 | ATK-019 | Healing shell | <StatusBadge status="observed" /> |
 | ATK-020 | Level plumbing | <StatusBadge status="observed" /> |
 
-**Swarm (task-01..07)** — source `research/tasks/swarm/2026-06-30/`. Asset-inventory and
-stage-geometry sweep; see `status.md` in that folder for live progress.
+**June 2026 inventory sweep.** The team completed 15 research tasks. The
+inventory and format reports remain under `research/asset-inventory/` and
+`research/format-specs/`. The original handoff recorded partial stage exports
+and unresolved collision work. See the historical status with
+`git show dc9ba238:research/tasks/swarm/2026-06-30/status.md`.
 
 ## 2. Matching decompilation — the port route (since 2026-09-04)
 
@@ -58,24 +61,20 @@ wasm-unit pipeline below (§3) because it is the only route that produces real, 
 byte-exact source rather than a mechanical transliteration — see `docs/static-recompilation-spike.md`
 and `docs/matching-decompilation-spike.md`.
 
-<ClaimTrail
-  :steps="[
-    { label: 'Matched functions', value: '405', status: 'verified' },
-    { label: 'Matched instructions (of 701,464)', value: '1,773 (0.2528%)', status: 'verified' },
-    { label: 'Produced with zero model calls', value: '392 / 405', status: 'verified' },
-    { label: 'Corpus instructions that compile at all', value: '10.07%', status: 'observed' },
-    { label: 'Corpus instructions compiler-blocked', value: '87.2%', status: 'observed' }
-  ]"
-/>
+See the [matching registry](https://github.com/abhidya/GotYaForce/blob/main/src-match/matched.json)
+for recorded functions and the [completion checklist](https://github.com/abhidya/GotYaForce/blob/main/docs/port-completion.md)
+for instruction totals, verification controls and the limits of this evidence.
+The September 2026 snapshot of 405 functions predates the relocation correction.
 
-::: warning Two honest discounts
+Report instruction counts alongside function counts. A one-instruction return
+counts as a function. Exclude candidates with unresolved relocation evidence. warning Two honest discounts
 118 of the 405 matched functions (29% of the functions, 6.7% of the instructions) are a
 single `blr` matched by `void f(void) {}`. And no global accessor is in the corpus: a
 candidate resting on a data relocation would match any global in the game, so such results
 are held as `MATCH_UNVERIFIED` and never counted. See `docs/matching-loop.md`.
 :::
 
-The binding constraint is the compiler, not the model or the GPU: `docs/matching-compiler-census.md`
+In the historical compiler census, `docs/matching-compiler-census.md`
 compiled every entry point's verbatim Ghidra C and found 87.2% of the game's instructions
 blocked by the compiler itself. Reproduce with `python src-match/verify.py --control` and
 `python research/tools/matching-decomp/census.py --check`.

@@ -2,8 +2,12 @@
 
 **Date: 2026-09-03.** Status: **SPIKE RESULT, then TEST RUN the same day.**
 
+The 405-function result below is a September 2026 snapshot. See the
+[generated reference](generated-reference.md) for current recorded counts and
+the [completion checklist](port-completion.md) for verification scope.
+
 > **SUPERSEDED IN PART, 2026-09-04 — read [`docs/matching-loop.md`](matching-loop.md)
-> alongside this.** §4.1's loop was built and run. The matched corpus is now **405
+> alongside this.** §4.1's loop was built and run. The matched corpus reached **405
 > functions / 1,773 instructions (0.2528 % of the code)**, not 13 / 43, and **392 of the
 > new ones were produced with zero model calls** by a mechanical seeder. Three of this
 > document's numbers move and one does not:
@@ -18,8 +22,8 @@
 >   because 96 % of that bill is the *moderate*/*hard*/*research* tiers.
 >
 > §6.2.1's step 0 — contributing lowerings to `mwcc-rs` — is confirmed as the binding item.
-
-> ### The decisive test ran, and thirteen functions of Gotcha Force are matched.
+>
+> ## The decisive test ran, and thirteen functions of Gotcha Force are matched
 >
 > This document was written when there was no PowerPC compiler on the machine. There is
 > one now — `zcanann/mwcc-rs`, built from source, provenance in
@@ -75,7 +79,7 @@ model. Two separate questions follow, and **they get opposite answers.**
 > everything the brief claimed, and — decisively — **the 2026 published record shows an
 > LLM-driven matching loop reaching 88.78 % of a same-sized GameCube title in about seven
 > months**, where every human-driven project of that scale took three to six years. §5.4
-
+>
 > ### Can the *local* model drive it? **NO, and not close.**
 >
 > At the decode rate this project has already measured on its own GPU — 2.5 tok/s for a 27B
@@ -86,8 +90,8 @@ model. Two separate questions follow, and **they get opposite answers.**
 
 Three findings shape what to do about that:
 
-| | |
-| --- | --- |
+| Finding |
+| --- |
 | **The compiler is not on this machine** — no `mwcceppc`, no PPC compiler of any kind. But an **open-source, MIT-licensed from-scratch reimplementation (`zcanann/mwcc-rs`) reports eight GameCube builds byte-exact, GC/1.3 through GC/2.7**, which is very likely the range this game needs. That is a provenance-clean path that did not exist a year ago. §1 |
 | **The compiler version is determinable, and the strongest prior is GC/2.7.** The 996 SDK symbols in this project's map came from the GNT4 decomp — a 2003 title that uses GC/2.7. A correction is also recorded here: the `(0x2301)` in the SDK banners is **not** a version tag. §2 |
 | **9.8 % of the DOL is already solved in public.** 1,065 Dolphin SDK / MetroTRK functions, whose sources exist as an open decomp project (`doldecomp/dolsdk2004`). These are exactly the functions the current pipeline cannot handle (gap **H8**). §5.3 |
@@ -95,6 +99,10 @@ Three findings shape what to do about that:
 ---
 
 ## 1. Toolchain availability
+
+The 405-function result below is a September 2026 snapshot. See the
+[generated reference](generated-reference.md) for current recorded counts and
+the [completion checklist](port-completion.md) for verification scope.
 
 > **SUPERSEDED IN PART, 2026-09-03.** §1.1's survey was accurate when made and is kept
 > as written. A compiler has since been installed —
@@ -130,7 +138,7 @@ targets as **`wasm32`, `wasm64`, `x86`, `x86-64`** — the PowerPC backend is no
 Present and used by the harness: Anaconda Python 3.7.3 with capstone 5.0.1. Also present:
 `node`. Absent: `cargo`, `rustc`, `gcc`, `clang`, `zig`, `llvm-mc`.
 
-```
+```text
 $ python research/tools/matching-decomp/match.py --detect
 { "mwcceppc": null, "objdiff_cli": null, "dtk": null, "devkitppc": null, "wine": null }
 exit 3
@@ -193,14 +201,14 @@ setup obstacle**, and it is the one structural advantage this project has here.
 The two tools worth adding when a compiler exists, both Rust, both shipping Windows x86-64
 binaries:
 
-- **`objdiff-cli`** — the reference object differ, with a genuine non-interactive mode:
+* **`objdiff-cli`** — the reference object differ, with a genuine non-interactive mode:
   `objdiff-cli diff -1 target.o -2 base.o <symbol> -o - --format json`, plus
   `objdiff-cli report generate` for whole-project measures. It is what powers the public
   progress dashboards. [`objdiff.py`](../research/tools/matching-decomp/objdiff.py) here
   reimplements the comparison rule in ~200 lines so this spike has no external dependency;
   for production, use `objdiff-cli` and keep `objdiff.py` as the reference implementation
   and selftest.
-- **`decomp-toolkit` (`dtk`)** — DOL analysis and, critically, **splitting the DOL into
+* **`decomp-toolkit` (`dtk`)** — DOL analysis and, critically, **splitting the DOL into
   relocatable objects without an assembler**. This is the piece that makes per-function
   matching into per-translation-unit matching, and there is no substitute for it.
 
@@ -239,7 +247,7 @@ Corroborating the flag set: **16,055 `r2`-relative and 8,995 `r13`-relative** re
 
 Thirteen Dolphin SDK release banners are embedded verbatim in the data sections:
 
-```
+```text
 0x803a32bf  << Dolphin SDK - OS    release build: Apr 17 2003 12:33:06 (0x2301) >>
 0x803a4ba7  << Dolphin SDK - EXI   release build: Apr 17 2003 12:33:17 (0x2301) >>
 0x803a4cb8  << Dolphin SDK - SI    release build: Apr 17 2003 12:33:19 (0x2301) >>
@@ -340,7 +348,7 @@ after it is void if the version is wrong.
 > diff. **`mwcceppc.exe` does not exist on this machine, and no PowerPC compiler of any
 > kind does (§1.1). The test could not be run. No function was matched.**
 
-### 3.1 It ran. Thirteen functions are matched.
+### 3.1 It ran. Thirteen functions are matched
 
 The owner approved installing `zcanann/mwcc-rs` — the open-source Rust reimplementation
 §1.2(a) identified. Rust 1.98.1 and mwcc-rs commit `7c093483` were built from source;
@@ -352,7 +360,7 @@ fetched. **`mwcceppc.exe` is still absent and still not obtained.**
 They live in [`src-match/`](../src-match/) with a registry, per-file headers carrying the
 retail disassembly, and a one-command verifier.
 
-```
+```text
 $ python src-match/verify.py --control
 MATCHED CORPUS  backend=mwcc-rs  commit=7c093483f9c6  build=2.7
 ------------------------------------------------------------------------
@@ -382,7 +390,7 @@ NEGATIVE CONTROLS (each MUST be rejected)
 **The first match.** `zz_0206f8c_` @ `0x80206f8c`, a member accessor, matched on the
 first candidate written:
 
-```
+```text
         retail                           candidate
 80206f8c  lwz r3, 0x2d4(r3)          |   lwz r3, 0x2d4(r3)
 80206f90  blr                        |   blr
@@ -407,7 +415,7 @@ link map.
 Then a control flow case, `zz_02a0a6c_` @ `0x802a0a6c`, where Metrowerks turns a null
 guard into a conditional return:
 
-```
+```text
 802a0a6c  cmplwi r3, 0     |   cmplwi r3, 0
 802a0a70  beqlr            |   beqlr
 802a0a74  li r0, 4         |   li r0, 4
@@ -468,6 +476,10 @@ principle. §8's uncertainty 2 stands, narrowed.
 
 ### 3.1.3 Where it stops, and why the wall is the compiler
 
+The 405-function result below is a September 2026 snapshot. See the
+[generated reference](generated-reference.md) for current recorded counts and
+the [completion checklist](port-completion.md) for verification scope.
+
 > **SUPERSEDED IN PART, 2026-09-04. Two of the five are fixed, and the section's
 > premise held.** The table below said the wall was the compiler, not the C. It
 > was, and the compiler moved: `zz_008bbc0_` now matches on the *same one line*
@@ -513,7 +525,7 @@ it means a `BUILD_FAILED` must be read as a statement about the compiler.
 §1.2(a) took "eight GameCube builds byte-exact" at face value, flagging only that it was
 the project's own claim. Reading the source at the pinned commit:
 
-```
+```text
 crates/pipeline/mwcc-syntax-trees-to-machine-code/src/captures/   143,268 lines
 crates/pipeline/mwcc-syntax-trees-to-machine-code/src/ (rest)      28,345 lines
 ```
@@ -587,7 +599,7 @@ no tolerance, no threshold, no "close enough".
 
 ### 3.3 The selftest
 
-```
+```text
 $ python research/tools/matching-decomp/selftest.py
 == T1  identity: retail vs retail ==
   [ok] verdict MATCH   [ok] exact bytes   [ok] 100%
@@ -654,7 +666,7 @@ the loop submits and what a first iteration looks like; they are not results.
 
 **`zz_008bbc0_` @ `0x8008bbc0`** — 4 instructions, leaf, pure arithmetic:
 
-```
+```text
 8008bbc0  3c6000ff  lis  r3, 0xff
 8008bbc4  38031f7f  addi r0, r3, 0x1f7f      ; r0 = 0x00FF1F7F
 8008bbc8  7c830038  and  r3, r4, r0          ; return arg2 & 0x00FF1F7F
@@ -684,7 +696,7 @@ well under a second, diff microseconds), **graded** (a match percentage *and a l
 first difference*, not just a boolean), and **permanent** (a matched function is matched
 forever).
 
-```
+```text
 for target in ranked_by_difficulty(census):
     ctx = match.py --context target       # retail disasm, call targets with symbols,
                                           # SDA refs resolved through r2/r13 from the
@@ -698,7 +710,7 @@ for target in ranked_by_difficulty(census):
 
 `match.py --context` already produces the context block with no compiler present:
 
-```
+```text
 FUNCTION zz_00122c8_ @ 0x800122c8, 32 bytes, 8 instructions
 RETAIL DISASSEMBLY (authoritative; Gekko-correct):
   800122c8  9421fff0  stwu r1, -0x10(r1)
@@ -718,19 +730,19 @@ side-by-side rendering that goes straight into the next prompt. Exit codes: `0` 
 
 Five design points, four of them borrowed from projects that have actually done this:
 
-- **Feed back the first difference, not the whole diff.** Matching is usually one wrong
+* **Feed back the first difference, not the whole diff.** Matching is usually one wrong
   token — an operand order, a cast width, a `<` that should be `<=`. `first_diff` names it.
-- **Never let the model see Ghidra's C.** The `FUN_800c4468` finding in the static-recomp
+* **Never let the model see Ghidra's C.** The `FUN_800c4468` finding in the static-recomp
   spike — Ghidra typed a one-pointer-argument function with sixteen parameters, and the
   staged port inherited it into `chunk_0020.c` — is the contamination to avoid. The context
   block is built from encodings and the map, not from a decompiler.
-- **Gate on the whole build, not just the target symbol.** The Star Fox Adventures runbook
+* **Gate on the whole build, not just the target symbol.** The Star Fox Adventures runbook
   makes this explicit and warns specifically against per-translation-unit compiler flag
   overrides, which manufacture a match that the real build cannot reproduce.
-- **Schedule by similarity to already-matched functions.** Reported as "highly effective" on
+* **Schedule by similarity to already-matched functions.** Reported as "highly effective" on
   Snowboard Kids: order the queue by embedding or edit distance to solved neighbours, so the
   model's context carries a worked example of the same idiom.
-- **Keep a persistent compiler-quirk memo.** Snowboard Kids used a `DECOMPILATION_LEARNINGS.md`
+* **Keep a persistent compiler-quirk memo.** Snowboard Kids used a `DECOMPILATION_LEARNINGS.md`
   accumulating MWCC idioms across the whole project. This is the artifact that makes
   iteration counts fall over time, and it is cheap.
 
@@ -795,7 +807,7 @@ three orders of magnitude away, on the same task and the same class of binary.
 
 Applying those calendar rates to this game's 10,997 non-SDK functions:
 
-```
+```text
 Star Fox Adventures  44.3 fns/day (8 parallel loops) -> 248 days ( 8.2 months)
 Snowboard Kids       25.5 fns/day (1 loop)           -> 431 days (14.2 months)
 ```
@@ -914,7 +926,7 @@ One SDK function was taken through the loop end to end: **`GXInitLightColor`**
 @ `0x802285f4`, whose CC0 source is in `zeldaret/tp` at
 `libs/dolphin/src/gx/GXLight.c`. Retail is three instructions:
 
-```
+```text
 802285f4  lwz r0, 0(r4)
 802285f8  stw r0, 0xc(r3)
 802285fc  blr
@@ -1199,9 +1211,9 @@ pipeline state. The compiler runs on CPU in well under a second per function.
    which is the more informative number.
 5. **The iteration count that §4.2 depends on is still not measured.** 1.08 (§3.1) is for
    two-to-eight-instruction accessors, not the 33–128-instruction *moderate* tier.
-4. **§4.2's iteration budgets are guesses** and are the most load-bearing uncertain numbers in
+6. **§4.2's iteration budgets are guesses** and are the most load-bearing uncertain numbers in
    this document. §6.2 step 4 is how to replace them with measurements.
-5. **Whether `mwcceppc.exe` enforces a licence at runtime could not be confirmed.** Evidence
+7. **Whether `mwcceppc.exe` enforces a licence at runtime could not be confirmed.** Evidence
    is circumstantial in both directions.
-6. **The Star Fox Adventures figures are self-reported** and the project is seven months old.
+8. **The Star Fox Adventures figures are self-reported** and the project is seven months old.
    It is one data point, and the one this verdict leans on hardest.

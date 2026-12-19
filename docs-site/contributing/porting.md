@@ -35,15 +35,13 @@ mechanical transliteration — see `docs/static-recompilation-spike.md` and
 observe compiled bytes against retail, and this standard observes nothing else. See
 `docs/verification-status.md` §5.5.
 
-<ClaimTrail
-  :steps="[
-    { label: 'Matched functions', value: '405', status: 'verified' },
-    { label: 'Matched instructions (of 701,464)', value: '1,773 (0.2528%)', status: 'verified' },
-    { label: 'Corpus instructions compiler-blocked', value: '87.2%', status: 'observed' }
-  ]"
-/>
+See the [matching registry](https://github.com/abhidya/GotYaForce/blob/main/src-match/matched.json)
+for recorded functions and the [completion checklist](https://github.com/abhidya/GotYaForce/blob/main/docs/port-completion.md)
+for instruction totals, verification controls and the limits of this evidence.
+The September 2026 snapshot of 405 functions predates the relocation correction.
 
-::: warning Two honest discounts
+Report instruction counts alongside function counts. A one-instruction return
+counts as a function. Exclude candidates with unresolved relocation evidence. warning Two honest discounts
 118 of the 405 matches are a single `blr` (`void f(void) {}`) — 29% of the functions, 6.7%
 of the instructions. No global accessor is in the corpus at all (see the `MATCH_UNVERIFIED`
 row above). Report this work by instructions, never by function count.
@@ -52,9 +50,9 @@ row above). Report this work by instructions, never by function count.
 ### Verifying
 
 ```bash
-python src-match/verify.py --control     # re-proves all 405 + 3 negative controls
+python src-match/verify.py --control     # check registry entries and negative controls
 python src-match/verify.py --sweep       # which compiler build/flags each one discriminates
-MWCC_RS=<path>/mwcc.exe python research/tools/matching-decomp/census.py --check
+MWCC_RS=/path/to/mwcc.exe python research/tools/matching-decomp/census.py --check
 python research/tools/matching-decomp/loop.py run --class shape-shared --no-llm
 ```
 

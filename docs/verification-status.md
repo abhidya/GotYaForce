@@ -1,10 +1,10 @@
 # Verification status — what is proven, what is not, and what cannot be
 
-**Date: 2026-09-02.** This is the single page to read before repeating any number about
-this project's port. It is deliberately not a design document and not a roadmap: it
-records the *claim state* — which standards exist, what each one does and does not
-establish, how much of the ROM can ever reach each one, and where each area actually
-stands today.
+**Historical report, 2026-09-02, with later updates.** This report describes the
+verification standards, what each establishes and how much of the ROM each
+could cover at the time. The 405-function figure in §5.5 is a historical snapshot.
+See the [generated reference](generated-reference.md) for current recorded counts
+and the [completion checklist](port-completion.md) for current verification scope.
 
 Its companions, and the division of labour:
 
@@ -609,7 +609,7 @@ totals.** It is a static compile-and-diff against the retail image, produced by
 recorded in [`src-match/matched.json`](../src-match/matched.json), re-provable at any time
 with `python src-match/verify.py --control`.
 
-| | Count | Share |
+| | Historical count | Share |
 | --- | ---: | ---: |
 | Matched functions (`MATCH`) | **405** | 6.87 % of the 5,897 link-map `.text` functions |
 | Matched instructions | **1,773** | **0.2528 %** of `.init` + `.text` (701,464 instructions) |

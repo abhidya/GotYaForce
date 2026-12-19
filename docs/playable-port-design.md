@@ -32,7 +32,7 @@ session evidence, cited inline.
 > Nothing below this note has been edited to reflect the route change; it is preserved as
 > the record of the design that was reviewed to a PASS verdict and then superseded by a
 > route decision, not by a design defect.
-
+>
 > This document is **normative and layered**: v1 states the design, and the V2-V5 amendment
 > rounds below supersede parts of it in place rather than rewriting it, so an earlier
 > section may be historically accurate and currently wrong. It says what SHOULD happen.
@@ -80,6 +80,7 @@ its gates are sound (session evidence: every gate refusal investigated this sess
 either correct or fail-safe).
 
 Amendments (both bounded, both from measured failure classes):
+
 1. **Per-unit SDK declarations at generation time.** The generator emits, per unit, only
    the `gnt4_*` declarations that unit's `unit.c` actually calls, from the
    corpus-validated canonical set (68 signatures, return types settled by uVar-capture
@@ -112,6 +113,7 @@ every function port-grade, both already verified. The ~1,300 remaining units hav
 reference, so the ONLY byte-exact oracle is the real game itself:
 
 **Dolphin trace oracles.** Feasibility is proven on this rig this session:
+
 - Bundled Dolphin 2606-97 boots the real GG4E disc deterministically
   (interpreter core, single thread; boot recipe documented in memory).
 - **GDB stub confirmed LISTENING** (config key `[General] GDBPort` — found by reading
@@ -121,6 +123,7 @@ reference, so the ONLY byte-exact oracle is the real game itself:
 
 Mechanism (generalizes the existing harness, which was deliberately left
 trace-compatible via `reference_kind`):
+
 1. RSP client (Python, no new tooling class — port stack is Python-only) sets
    breakpoints at a unit's function entries, plays a recorded battle (DTM replay for
    determinism), captures (args, referenced memory, return, memory writes) per call.
@@ -189,15 +192,14 @@ today.
   `phase-a-dolphin-feasibility`, `canonical-header-ambiguous-append`
 - Port stopped + GPU ceded: `D:/rig/state/manual-gate.json` (by: oghidra-port)
 
-
 ---
 
-# ADVERSARIAL REVIEW (2026-08-25) — v1 FAILS the requirement; v2 corrections below
+## ADVERSARIAL REVIEW (2026-08-25) — v1 FAILS the requirement; v2 corrections below
 
 Reviewed against the actual requirement: **a fully 1:1 port of the game, playable.**
 Four material failures found in v1. Each is stated with evidence, then the correction.
 
-## F1 — v1's terminal state is not the ported game; it is the TS game with grafts
+### F1 — v1's terminal state is not the ported game; it is the TS game with grafts
 
 The seam-registry (v1 Stage C) substitutes individual ROM functions behind seams in the
 EXISTING TypeScript engine. Its asymptote is "a TS recreation whose leaf computations are
@@ -215,7 +217,7 @@ composed module grows. The seam-registry survives only as the transitional mecha
 lets verified pieces play (and be regression-tested in play) before the composed module
 can stand alone.
 
-## F2 — v1 ignores the SDK layer entirely: 996 functions with 6 verified shims
+### F2 — v1 ignores the SDK layer entirely: 996 functions with 6 verified shims
 
 Measured: **996 functions are excluded as `sdk_prefix`** ("never ported by design"), the
 corpus references at least 68 distinct `gnt4_*` entry points, and exactly **~6 shims
@@ -232,7 +234,7 @@ the observable-behavior level (framebuffer/audio-buffer/file-read equivalence), 
 honestly as such. The shim ledger (implemented/verified per symbol) joins the convergence
 metric.
 
-## F3 — per-unit wasm instances cannot compose a game: shared state diverges
+### F3 — per-unit wasm instances cannot compose a game: shared state diverges
 
 The proven integration pattern instantiates EACH unit with a PRIVATE memory and arena
 copy (wasmDamageCore.ts). Two units sharing mutable ROM state (HP mirrors, bss arrays,
@@ -246,7 +248,7 @@ per window. Stage C v2 wires the COMPOSED module once and routes seams into its 
 individual-instance wiring is only permissible for provably-disjoint state (damage-core
 qualifies; it was checked — most units will not).
 
-## F4 — trace verification is bounded by play coverage, and v1 has no coverage plan
+### F4 — trace verification is bounded by play coverage, and v1 has no coverage plan
 
 Trace oracles prove equivalence ON OBSERVED CASES. "Record a battle" exercises a sliver
 of 10,954 functions: menus, 200+ borgs, every stage, every mode, attract, shop, save —
@@ -261,14 +263,14 @@ never bundled into a byte-exact claim. The claim discipline: "byte-exact on N re
 cases across M call sites", per unit, in the result artifact — the damage-core standard
 applied honestly at scale.
 
-## Residual risks v2 states plainly (no design can remove them)
+### Residual risks v2 states plainly (no design can remove them)
 
 - ~9+ units exceed the serving-context/VRAM ceiling on current hardware; they queue
   behind a model/hardware change, tracked, not hidden.
 - 2 SDK signatures remain unsettled pending a real reference.
 - Anti-piracy/timing-sensitive code may resist HLE hosting; discovered empirically.
 
-## Revised order of work (supersedes v1 §5)
+### Revised order of work (supersedes v1 §5)
 
 1. Stage-A amendment (generator-side SDK declarations) — unchanged.
 2. **Trace pilot** — unchanged gate: one staged unit to `oracle_green` end-to-end.
@@ -283,10 +285,9 @@ v1's checklist is withdrawn. The review question for the owner is single:
 **approve the v2 terminal architecture (composed module + HLE host, TS as shrinking
 scaffold) and the 6-step order above.**
 
-
 ---
 
-# V3 AMENDMENTS (2026-08-25) — closing the composed-module execution gaps
+## V3 AMENDMENTS (2026-08-25) — closing the composed-module execution gaps
 
 A second adversarial review of v2 returned FAIL with four gaps, all in the space
 BETWEEN "the composed module links" and "the composed module runs the game" — v2's F1
@@ -295,7 +296,7 @@ dispatch mechanics, scaling mechanics, and input authorship unstated. Each gap b
 stated with evidence, the mechanism that closes it, and the gate that proves it closed.
 Where a citation reads `file:line`, the line was read and verified for this amendment.
 
-## G1 — Control inversion: the composed module has no execution model
+### G1 — Control inversion: the composed module has no execution model
 
 **The gap.** v2 F1 ends with "boot.dol's code executing in one wasm module with a
 high-level host" and says nothing about HOW that code runs. A GameCube main loop is
@@ -308,6 +309,7 @@ Without an execution model, F1's terminal architecture is a linker artifact, not
 running game.
 
 **The mechanism.**
+
 - The composed module runs in a **dedicated Web Worker**, sharing its
   `WebAssembly.Memory` with the main thread.
 - Blocking SDK waits are emulated with **SharedArrayBuffer + Atomics.wait** in the
@@ -335,10 +337,11 @@ N consecutive frames of play — its own loop calling out through the SDK seam �
 the TS engine fully passive. Until that gate passes, every "composed module" claim is
 a linking claim, and the doc must say so.
 
-## G2 — Function-pointer dispatch: GC code addresses stored in data have no wasm target
+### G2 — Function-pointer dispatch: GC code addresses stored in data have no wasm target
 
 **The gap.** The ROM is dispatch-table-driven, and the pipeline has no story for it.
 Evidence, all verified in this tree:
+
 - research/decomp/index/start-code-flow.md:105 names it outright: "Function-pointer
   dispatch tables are a known gap; Challenge flow uses dispatch arrays such as
   `PTR_FUN_*` and will need table decoding." (The same file's "Indirect Dispatch
@@ -376,9 +379,10 @@ one unit that calls through a REAL ROM dispatch table (any of the tables cited a
 via the address-keyed function table — not a direct-call-only window. A pilot of
 straight-line callers proves nothing about the mechanism the ROM actually uses.
 
-## G3 — Composition scaling has no gate between N=5 and N=1,396
+### G3 — Composition scaling has no gate between N=5 and N=1,396
 
 **The gap.** Measured state, verified in this tree:
+
 - `largest_n_passed` is **5** (research/decomp/data/assembly-gate.json:4).
 - The knowledge registry carries **81 contested symbols** (`"contested": true` count
   in research/decomp/generated/finish-game-port/knowledge-registry.json) at only ~88
@@ -411,7 +415,7 @@ inside the word "scale".
 is within budget. The ladder's current rung joins the convergence ledger next to the
 three-column metric.
 
-## G4 — Coverage authorship: DTM captures are a human input the doc never named
+### G4 — Coverage authorship: DTM captures are a human input the doc never named
 
 **The gap.** v2 F4 introduced the coverage ledger and said capture sessions "are
 authored per subsystem as DTM replays" — passive voice hiding a standing human
@@ -421,6 +425,7 @@ inputs today.
 
 **The correction (honesty, not mechanism).** The DTM capture library is an
 **OWNER-SUPPLIED external input**, and the doc says so plainly:
+
 - It is tracked as a first-class DEPENDENCY in the convergence ledger — a
   capture-coverage column whose growth is owner work, not pipeline work. When
   verification stalls, the ledger shows whether the pipeline is blocked on itself or
@@ -432,7 +437,7 @@ inputs today.
   the coverage ledger) is noted as POSSIBLE future tooling. It is not designed here
   and nothing in the order of work assumes it exists.
 
-## Non-fatal review notes, recorded for honesty
+### Non-fatal review notes, recorded for honesty
 
 1. **WebGL rasterization ceiling.** The GX host backend renders through WebGL/WebGPU,
    not a cycle-accurate Flipper. Claims discipline for the graphics boundary (v2
@@ -448,7 +453,7 @@ inputs today.
    become compilable. It changes no architectural conclusion in this document; it
    moves units between queues.
 
-## Revised order of work (supersedes v2's 6-step list)
+### Revised order of work (supersedes v2's 6-step list)
 
 1. Stage-A amendment (generator-side SDK declarations) — unchanged from v1/v2.
 2. Trace pilot — unchanged gate: one staged unit to `oracle_green` end-to-end via
@@ -485,10 +490,9 @@ The review question for the owner is unchanged in kind, updated in content:
 indirect dispatch, gated composition ladder, owner-supplied capture dependency) and
 the 10-step order above.**
 
-
 ---
 
-# V4 AMENDMENTS (2026-08-25) — deployment isolation, out-of-window boundary, dispatch ABI
+## V4 AMENDMENTS (2026-08-25) — deployment isolation, out-of-window boundary, dispatch ABI
 
 A third adversarial review of v3 returned FAIL: three fatal gaps and two
 enforceability notes. All three fatals sit in the space v3 opened — the Worker +
@@ -498,7 +502,7 @@ Each is given below as gap, mechanism, and gate. The two enforceability notes ar
 folded in as NORMATIVE rules, not commentary. Where a citation reads `file:line`,
 the line was read and verified for this amendment.
 
-## H1 — Cross-origin isolation is an unstated precondition of the entire execution model
+### H1 — Cross-origin isolation is an unstated precondition of the entire execution model
 
 **The gap.** Everything in G1 rests on shared `WebAssembly.Memory`,
 `SharedArrayBuffer`, and `Atomics.wait` — and browsers gate all three behind
@@ -516,6 +520,7 @@ suitably-configured dev machine and the shipped game would throw on
 
 **The mechanism.** Cross-origin isolation becomes an explicit PRECONDITION of the
 control-inversion step, with a serving plan for both environments:
+
 - **Dev:** the Vite dev server sends COOP/COEP via `server.headers` in
   apps/game/vite.config.ts.
 - **Production (GitHub Pages):** a coi-serviceworker-style shim — a service worker
@@ -542,7 +547,7 @@ BOTH dev and production before any shared-memory work counts as done. A
 control-inversion pilot that passed only where headers happen to be set has not
 passed.
 
-## H2 — The out-of-window call boundary is undefined, making the control-inversion gate unpassable or vacuous
+### H2 — The out-of-window call boundary is undefined, making the control-inversion gate unpassable or vacuous
 
 **The gap.** The G1 gate reads "the composed module DRIVES N frames of play with
 the TS engine fully passive." The largest window ever linked is N=5 of 1,396
@@ -558,6 +563,7 @@ undefined while the TS scaffold still implements most of the game.
 **The mechanism: a generated HOST BRIDGE.** Every out-of-window callee becomes a
 declared wasm import, bound to a bridge that performs a synchronous Atomics-based
 RPC from the worker to the main-thread TS scaffold:
+
 1. The worker-side bridge stub writes the callee's GC address and marshalled
    arguments into a fixed ring buffer in shared memory, then `Atomics.wait`s.
 2. The main thread services the call — dispatching into the TS scaffold's
@@ -567,6 +573,7 @@ RPC from the worker to the main-thread TS scaffold:
 
 A **per-frame bridged-call ledger** records every symbol that crosses the boundary
 (symbol, GC address, call count). This redefines the terms of G1 precisely:
+
 - The TS scaffold remains the implementation of not-yet-ported functions WITHOUT
   being in control.
 - **Passivity is redefined as: "TS executes only when called through the bridge."**
@@ -576,6 +583,7 @@ A **per-frame bridged-call ledger** records every symbol that crosses the bounda
   symbols move from bridged to linked and the per-frame bridged-call count falls.
 
 **The gates.**
+
 - (a) **Prerequisite:** `run_main_game_loop` itself reaches `oracle_green` and is
   linked INTO the composed window before the control-inversion step runs. A
   composed module driven by anything other than the ROM's own loop has not
@@ -586,7 +594,7 @@ A **per-frame bridged-call ledger** records every symbol that crosses the bounda
   grows.** Frames driven with any undeclared or unrouted out-of-window call do not
   count.
 
-## H3 — Dispatch ABI: signature mismatch must be RESOLVED, not merely checked
+### H3 — Dispatch ABI: signature mismatch must be RESOLVED, not merely checked
 
 **The gap.** G2's signature classes make `call_indirect` signature-CHECKED — and
 wasm's answer to a failed check is a TRAP. PPC indirect calls are
@@ -603,6 +611,7 @@ make dispatch work.
 
 **The mechanism: a UNIFORM DISPATCH ABI.** The assembly gate emits, for every
 address-keyed table:
+
 - **Adapter thunks as table entries.** Every entry in the `WebAssembly.Table` is a
   generated thunk with ONE canonical signature — e.g. `(i32 argptr) -> i32`, with
   arguments marshalled through a fixed frame in shared memory. Each thunk is
@@ -624,6 +633,7 @@ address-keyed table:
 
 **The gate.** The dispatch pilot (order-of-work step 3/4) must include, in
 addition to G2's real-ROM-table requirement:
+
 - one **deliberately cross-class dispatch** (e.g. a zero-arg-style call into a
   callee with parameters), passing with correct results, and
 - one **table-miss case** (a stored pointer to a not-yet-linked function),
@@ -632,7 +642,7 @@ Both must pass with correct results AND correct ledger entries. A pilot of
 same-class, all-linked dispatches proves nothing about the two failure modes the
 ROM will actually produce.
 
-## Enforceability amendments (normative)
+### Enforceability amendments (normative)
 
 **E1 — The composition ladder's conflict budget gets a formula (amends G3).** "A
 per-rung conflict budget" is unenforceable without a number. The budget is:
@@ -658,7 +668,7 @@ rendering is visible; the other is transparent and idle). The dual-canvas period
 ends when the GX path owns rendering outright, on the same retirement schedule as
 the TS scaffold itself.
 
-## Revised order of work (supersedes v3's 10-step list)
+### Revised order of work (supersedes v3's 10-step list)
 
 1. Stage-A amendment (generator-side SDK declarations) — unchanged from v1/v2/v3.
 2. Trace pilot — unchanged gate: one staged unit to `oracle_green` end-to-end via
@@ -708,7 +718,7 @@ the TS scaffold itself.
 13. Continuous loop at scale. Convergence metric:
     `compiled / exercised / verified / playing-composed of 1,396`
     (+ shim ledger, + capture-coverage dependency, + current ladder rung,
-    + per-frame bridged-call count, + isolation status in the smoke report).
+    \+ per-frame bridged-call count, + isolation status in the smoke report).
 
 The review question for the owner, updated in content:
 **approve the v4 deployment and boundary model (COOP/COEP isolation plan with
@@ -717,10 +727,9 @@ out-of-window boundary with ledger-defined passivity, uniform dispatch ABI with
 defined table misses, formulaic ladder budget, dual-canvas hybrid rendering) and
 the 13-step order above.**
 
-
 ---
 
-# V5 AMENDMENTS (2026-08-25) — bridged-callee contract, reentrant bridge, spine verification
+## V5 AMENDMENTS (2026-08-25) — bridged-callee contract, reentrant bridge, spine verification
 
 A fourth adversarial review of v4 returned FAIL: three fatal gaps and three
 non-fatal notes. All three fatals sit inside the mechanisms v4 itself introduced —
@@ -731,7 +740,7 @@ gap, mechanism, and gate. The three notes are folded in as NORMATIVE one-liners.
 Where a citation reads `file:line`, the line was read and verified for this
 amendment.
 
-## I1 — Bridged-callee contract: routing a call is not servicing it
+### I1 — Bridged-callee contract: routing a call is not servicing it
 
 **The gap.** H2's bridge assumed the TS scaffold can service a bridged call "as if
 the callee had been linked." That is false twice over:
@@ -777,7 +786,7 @@ scratch regions), with every exclusion justified in the ledger. Routing counts
 alone no longer pass a frame; a frame whose arena diverges outside the exclusion
 list fails, regardless of how faithfully calls were routed.
 
-## I2 — Bridge reentrancy: a bridged callee that calls back into the module deadlocks it
+### I2 — Bridge reentrancy: a bridged callee that calls back into the module deadlocks it
 
 **The gap.** A bridged TS/host callee whose implementation reaches a ported
 function's seam (the Stage-C pattern — scaffold code calling into verified wasm)
@@ -813,7 +822,7 @@ dispatch loop — passing with correct results and correct ledger entries. A
 bridge pilot of leaf-only adapters has not exercised the deadlock it exists to
 prevent.
 
-## I3 — Spine verification: `oracle_green` is unreachable for nonterminating functions
+### I3 — Spine verification: `oracle_green` is unreachable for nonterminating functions
 
 **The gap.** H2 gate (a) requires `run_main_game_loop` to reach `oracle_green`
 before the control-inversion step. But `run_main_game_loop` (`0x800527d8`,
@@ -851,7 +860,7 @@ the full capture library remains the step-10 deliverable.
 iterations before the control-inversion step runs; the K, the callee-boundary
 corpus, and the stub exclusions are recorded in its result artifact.
 
-### The same mechanism at fleet scale: `transcript_green`
+#### The same mechanism at fleet scale: `transcript_green`
 
 The spine is not the only function `oracle_green` cannot reach, and it is not
 even the common case. **Measured** over the whole ROM
@@ -899,7 +908,7 @@ through a ROM function-pointer table (`bctrl`; emcc lowers it to
 the transcript would have a hole) and 503 with an empty transcript — no
 out-of-unit call and no return value, i.e. genuinely nothing to compare.
 
-## Non-fatal review notes (normative)
+### Non-fatal review notes (normative)
 
 1. **H3's uniform ABI trades traps for potential silent mis-marshalling.** With
    every table entry sharing one canonical signature, a wrong "true signature"
@@ -921,7 +930,7 @@ out-of-unit call and no return value, i.e. genuinely nothing to compare.
    harness does not implement. Extending the harness to instantiate
    threads-target wasm with imported shared memory is an explicit step-8 subtask.
 
-## Revised order of work (supersedes v4's 13-step list)
+### Revised order of work (supersedes v4's 13-step list)
 
 1. Stage-A amendment (generator-side SDK declarations) — unchanged from v1-v4.
 2. Trace pilot — unchanged gate (one staged unit to `oracle_green` end-to-end via
@@ -981,7 +990,7 @@ out-of-unit call and no return value, i.e. genuinely nothing to compare.
 13. Continuous loop at scale. Convergence metric:
     `compiled / exercised / verified / playing-composed of 1,396`
     (+ shim ledger, + capture-coverage dependency, + current ladder rung,
-    + per-frame bridged-call count, + adapter ledger with per-symbol trace
+    \+ per-frame bridged-call count, + adapter ledger with per-symbol trace
     evidence, + frame-boundary state-evidence status, + isolation status in the
     smoke report).
 
@@ -992,7 +1001,7 @@ dispatch loop with synchronous-only servicing, `boundary_green` as the
 verification standard for nonterminating spine functions, DTM dependency moved
 to the first trace-dependent step) and the 13-step order above.**
 
-# V5 REVIEW VERDICT (2026-08-25): PASS — design accepted for implementation
+## V5 REVIEW VERDICT (2026-08-25): PASS — design accepted for implementation
 
 The adversarial review of v5 against the requirement — fully 1:1 playable,
 byte-exact-as-provable, autonomous local-LLM pipeline with owner-supplied DTM
@@ -1009,7 +1018,7 @@ loop body is 17 calls plus exactly one spine-owned write
 (research/decomp/ghidra-export/chunk_0006.c:5808-5832), and whole-arena
 frame-boundary state evidence independently checks composition.
 
-## Residual risks — recorded as NORMATIVE requirements
+### Residual risks — recorded as NORMATIVE requirements
 
 - **R1 — Address-deterministic allocator shims are a HARD requirement.**
   OSAlloc-family HLE shims must return the exact trace-captured addresses (the

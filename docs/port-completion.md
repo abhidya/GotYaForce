@@ -1,17 +1,26 @@
 # 1:1 port completion checklist
 
-Snapshot: 2026-11-11. This is the current entry point for remaining work, not a
-completion declaration. The active port route is **matching decompilation**.
-Do not restart the retired `finish-port --drive` wasm-unit driver.
+Use [remaining work](#remaining-work-in-dependency-order) to choose a project task
+and [repeatable checks](#repeatable-checks) to plan its verification. For setup, see
+[CONTRIBUTING](../CONTRIBUTING.md). Repository maintenance has a separate
+[consolidation plan](repository-cleanup-plan.md).
+
+The active port route is **matching decompilation**. Keep the retired
+`finish-port --drive` driver off. Earlier session prompts describe past work.
+Check current evidence before carrying any of their tasks forward.
 
 ## What is measured now
 
+The following measurements come from the November 11, 2026 snapshot. For updated
+counts, see the [generated reference](generated-reference.md), the [registry](../src-match/matched.json) and the
+[family audit](../research/decomp/family-state-machine-coverage.md).
+
 - `src-match/matched.json` records **750 unique functions / 4,804 instructions**
   (667 in `game/`, 83 in `sdk/`): **0.6849%** of the recorded 701,464-instruction census.
-  Freshly re-verified on the Windows rig: **750/750 functions + 8/8 controls**.
-- Historical 405-function and 583-function snapshots in the README and matching
-  research notes describe earlier stages, not this registry inventory.
-- Fresh family audit: **232 ported / 93 partial / 0 missing** across 325 action
+  The Windows rig verified **750/750 functions + 8/8 controls**.
+- The 405-function and 583-function snapshots in the matching research notes
+  describe earlier stages.
+- Family audit: **232 ported / 93 partial / 0 missing** across 325 action
   slots, 119 constructor families, 208 Borgs, and zero structural errors. These
   are implementation classifications, not a full-game parity measurement.
 - The TypeScript recreation's subsystem tracker is

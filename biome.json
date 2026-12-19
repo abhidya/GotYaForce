@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "maxSize": 4194304,
+    "includes": [
+      "automation/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+      "apps/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+      "packages/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+      "scripts/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+      "docs-site/scripts/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+      "docs-site/.vitepress/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+      "!**/{node_modules,dist,build,coverage,public,vendor,vendored,third_party,third-party,generated,fixtures,.venv,cache}",
+      "!packages/test-fixtures",
+      "!**/*.generated.*",
+      "!**/*.gen.*",
+      "!**/*.min.*"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" }
+  },
+  "linter": { "rules": { "preset": "recommended" } }
+}
